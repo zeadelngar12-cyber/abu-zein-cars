@@ -8,7 +8,7 @@
    واكتب اسمها في photos بدل الصور التوضيحية.
    ========================================================= */
 
-const SHOP = {
+let SHOP = {
   name: "أبو زين للعربيات",
   tagline: "عربيات مستعملة موثّقة",
   intro: "في أبو زين للعربيات كل عربية بنعرضها معاها تقرير فحص كامل وتوثيق للأوراق، وتقييم شخصي مني لحالتها وسعرها. بص على العربيات هنا، وكلّمنا على واتساب تحجز معاينة وتشوفها بنفسك في المعرض.",
@@ -24,7 +24,7 @@ const SHOP = {
   ,logo: "assets/logo.svg"
 };
 
-const CARS = [
+let CARS = [
   /* ================= عربية 1 ================= */
   {
     id: "toyota-corolla-2019",
@@ -38,8 +38,7 @@ const CARS = [
     status: "متاحة",
     photos: [
       "assets/photos/car1-exterior.jpg",
-      "assets/photos/car1-interior.jpg",
-      "assets/photos/placeholder-papers.svg"
+      "assets/photos/car1-interior.jpg"
     ],
     inspection: {
       summary: "فحص كامل في مركز فحص معتمد، ومراجعة كل الأوراق والتوثيق.",
@@ -81,8 +80,7 @@ const CARS = [
     status: "متاحة",
     photos: [
       "assets/photos/car2-exterior.jpg",
-      "assets/photos/car2-interior.jpg",
-      "assets/photos/placeholder-papers.svg"
+      "assets/photos/car2-interior.jpg"
     ],
     inspection: {
       summary: "عربية مالك أول، فحص كامل، والأوراق كلها باسم صاحبها.",
@@ -124,8 +122,7 @@ const CARS = [
     status: "متاحة",
     photos: [
       "assets/photos/car3-exterior.jpg",
-      "assets/photos/car3-interior.jpg",
-      "assets/photos/placeholder-papers.svg"
+      "assets/photos/car3-interior.jpg"
     ],
     inspection: {
       summary: "فحص كامل، والعربية ماشية كتير بس متصانة في معادها.",

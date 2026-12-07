@@ -1,0 +1,482 @@
+/* =========================================================
+   لوحة معرض أبو زين — إدارة العربيات وبيانات المعرض
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var cfg = window.AZ_CONFIG || {};
+  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var money = function (n) { return Number(n || 0).toLocaleString("en-US"); };
+
+  var state = { cars: [], shop: null, editing: null };
+
+  function toast(msg, ms) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.hidden = true; }, ms || 2600);
+  }
+
+  /* ---------- الدخول ---------- */
+  function showLogin(err) {
+    $("#login-view").hidden = false;
+    $("#app-view").hidden = true;
+    $("#logout-btn").hidden = true;
+    if (err) { var e = $("#login-error"); e.textContent = err; e.hidden = false; }
+  }
+
+  async function showApp() {
+    $("#login-view").hidden = true;
+    $("#app-view").hidden = false;
+    $("#logout-btn").hidden = false;
+    await loadCars();
+    await loadShop();
+  }
+
+  $("#login-form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var btn = $("#login-btn");
+    btn.disabled = true;
+    btn.textContent = "بيدخل...";
+    $("#login-error").hidden = true;
+    var res = await sb.auth.signInWithPassword({
+      email: $("#email").value.trim(),
+      password: $("#password").value
+    });
+    btn.disabled = false;
+    btn.textContent = "دخول";
+    if (res.error) {
+      showLogin("الإيميل أو الباسورد مش مظبوط. جرّب تاني.");
+      return;
+    }
+    showApp();
+  });
+
+  $("#logout-btn").addEventListener("click", async function () {
+    await sb.auth.signOut();
+    showLogin();
+  });
+
+  /* ---------- التابات ---------- */
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("is-active"); });
+      tab.classList.add("is-active");
+      var name = tab.getAttribute("data-tab");
+      $("#tab-cars").hidden = name !== "cars";
+      $("#tab-settings").hidden = name !== "settings";
+    });
+  });
+
+  /* ---------- تحميل العربيات ---------- */
+  async function loadCars() {
+    var res = await sb.from("cars").select("*").order("sort_order", { ascending: true });
+    if (res.error) { toast("مشكلة في تحميل العربيات: " + res.error.message, 4000); return; }
+    state.cars = res.data || [];
+    renderCars();
+  }
+
+  function renderCars() {
+    var box = $("#cars-list");
+    if (!state.cars.length) {
+      box.innerHTML = '<p class="empty">مفيش عربيات لسه. دوس "أضف عربية" وابدأ.</p>';
+      return;
+    }
+    box.innerHTML = state.cars.map(function (c) {
+      var img = (c.photos && c.photos[0]) || "assets/photos/placeholder-exterior.svg";
+      return (
+        '<div class="car-row">' +
+          '<div class="car-row__img"><img src="' + esc(img) + '" alt="" loading="lazy" /></div>' +
+          '<div class="car-row__main">' +
+            '<div class="car-row__title">' + esc(c.name) + " " + esc(c.year || "") +
+              (c.is_hidden ? '<span class="tag-hidden">مخفية</span>' : "") + "</div>" +
+            '<div class="car-row__meta">' + money(c.price) + " ج.م · " + money(c.mileage) + " كم · " +
+              esc(c.transmission || "") + " · صور: " + ((c.photos || []).length) +
+              ((c.docs || []).length ? " · مستندات: " + c.docs.length : "") + "</div>" +
+            '<div class="car-row__actions">' +
+              '<button class="mini mini--gold" data-edit="' + c.id + '">تعديل</button>' +
+              '<button class="mini" data-hide="' + c.id + '">' + (c.is_hidden ? "إظهار" : "إخفاء") + "</button>" +
+              '<button class="mini mini--danger" data-del="' + c.id + '">حذف</button>' +
+            "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    box.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.addEventListener("click", function () { openEditor(findCar(b.getAttribute("data-edit"))); });
+    });
+    box.querySelectorAll("[data-hide]").forEach(function (b) {
+      b.addEventListener("click", function () { toggleHidden(b.getAttribute("data-hide")); });
+    });
+    box.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () { removeCar(b.getAttribute("data-del")); });
+    });
+  }
+
+  function findCar(id) {
+    for (var i = 0; i < state.cars.length; i++) if (state.cars[i].id === id) return state.cars[i];
+    return null;
+  }
+
+  async function toggleHidden(id) {
+    var c = findCar(id);
+    if (!c) return;
+    var res = await sb.from("cars").update({ is_hidden: !c.is_hidden, updated_at: new Date().toISOString() }).eq("id", id);
+    if (res.error) { toast("مش عارف أغيّر الحالة: " + res.error.message, 4000); return; }
+    toast(c.is_hidden ? "العربية بقت ظاهرة في الموقع" : "العربية اتخفت من الموقع");
+    loadCars();
+  }
+
+  async function removeCar(id) {
+    if (!confirm("متأكد إنك عايز تحذف العربية دي نهائي؟")) return;
+    var res = await sb.from("cars").delete().eq("id", id);
+    if (res.error) { toast("مش عارف أحذف: " + res.error.message, 4000); return; }
+    toast("العربية اتحذفت");
+    loadCars();
+  }
+
+  /* ---------- رفع الملفات ---------- */
+  async function upload(file, folder, bucket) {
+    var safe = file.name.replace(/[^\w.\-]+/g, "_");
+    var path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-" + safe;
+    var up = await sb.storage.from(bucket || "cars").upload(path, file, { cacheControl: "31536000", upsert: false });
+    if (up.error) throw up.error;
+    var pub = sb.storage.from(bucket || "cars").getPublicUrl(path);
+    return pub.data.publicUrl;
+  }
+
+  /* ---------- محرر العربية ---------- */
+  $("#add-car").addEventListener("click", function () { openEditor(null); });
+
+  function openEditor(car) {
+    state.editing = car ? car.id : null;
+    var c = car || {
+      name: "", year: new Date().getFullYear(), price: "", mileage: "", transmission: "أوتوماتيك",
+      fuel: "بنزين", color: "", status: "متاحة", photos: [], docs: [],
+      inspection: { summary: "", date: "", items: [] },
+      rating: { overall: "", verdict: "", breakdown: [] },
+      is_hidden: false
+    };
+    var items = (c.inspection && c.inspection.items) || [];
+    var breakdown = (c.rating && c.rating.breakdown) || [];
+
+    $("#car-editor").hidden = false;
+    $("#car-editor").innerHTML =
+      '<div class="editor-card">' +
+        '<h3 class="admin-h2">' + (car ? "تعديل: " + esc(c.name) : "عربية جديدة") + "</h3>" +
+        '<div class="editor-grid" style="margin-top:12px">' +
+          field("اسم العربية", '<input id="f-name" value="' + esc(c.name) + '" placeholder="مثال: تويوتا كورولا" />') +
+          field("السنة", '<input id="f-year" type="number" value="' + esc(c.year || "") + '" />') +
+          field("السعر (جنيه)", '<input id="f-price" type="number" value="' + esc(c.price || "") + '" />') +
+          field("الكيلومترات", '<input id="f-mileage" type="number" value="' + esc(c.mileage || "") + '" />') +
+          field("الفتيس", '<input id="f-transmission" value="' + esc(c.transmission || "") + '" />') +
+          field("الوقود", '<input id="f-fuel" value="' + esc(c.fuel || "") + '" />') +
+          field("اللون", '<input id="f-color" value="' + esc(c.color || "") + '" />') +
+          field("الحالة", '<input id="f-status" value="' + esc(c.status || "متاحة") + '" />') +
+        "</div>" +
+
+        '<div class="editor-section"><h3>صور العربية</h3>' +
+          '<p class="hint">أول صورة هي اللي بتظهر في الكارت. تقدر ترفع أكتر من صورة مرة واحدة.</p>' +
+          '<div class="thumbs" id="photo-thumbs"></div>' +
+          '<label class="file-btn">+ أضف صور<input type="file" id="photo-input" accept="image/*" multiple /></label>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>مستندات وتوثيق (اختياري)</h3>' +
+          '<p class="hint">لو فيه ورق أو توثيق للعربية، ارفع صورته هنا. هيظهر في صفحة العربية.</p>' +
+          '<div class="thumbs" id="doc-thumbs"></div>' +
+          '<label class="file-btn">+ أضف مستندات<input type="file" id="doc-input" accept="image/*" multiple /></label>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>تقرير الفحص</h3>' +
+          field("ملخص الفحص", '<input id="f-insp-summary" value="' + esc((c.inspection && c.inspection.summary) || "") + '" placeholder="مثال: فحص كامل في مركز معتمد" />') +
+          field("تاريخ الفحص", '<input id="f-insp-date" value="' + esc((c.inspection && c.inspection.date) || "") + '" placeholder="مثال: ديسمبر 2026" />') +
+          '<div id="items-box" style="margin-top:10px"></div>' +
+          '<button class="mini" type="button" id="add-item">+ أضف بند فحص</button>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>تقييمك للعربية</h3>' +
+          '<div class="editor-grid">' +
+            field("التقييم من 5", '<input id="f-rating" type="number" step="0.1" min="0" max="5" value="' + esc((c.rating && c.rating.overall) || "") + '" />') +
+          "</div>" +
+          field("رأيك في العربية (سطر واحد)", '<textarea id="f-verdict" placeholder="مثال: عربية نضيفة وسعرها منطقي">' + esc((c.rating && c.rating.verdict) || "") + "</textarea>") +
+          '<div id="breakdown-box" style="margin-top:10px"></div>' +
+          '<button class="mini" type="button" id="add-breakdown">+ أضف بند تقييم فرعي</button>' +
+        "</div>" +
+
+        '<div class="editor-actions">' +
+          '<button class="btn btn--dark" id="save-car">حفظ العربية</button>' +
+          '<button class="btn btn--line" id="cancel-car">إلغاء</button>' +
+        "</div>" +
+      "</div>";
+
+    renderPhotos(c.photos || []);
+    renderDocs(c.docs || []);
+    items.forEach(function (it) { addItemRow(it); });
+    breakdown.forEach(function (b) { addBreakdownRow(b); });
+
+    $("#add-item").addEventListener("click", function () { addItemRow({}); });
+    $("#add-breakdown").addEventListener("click", function () { addBreakdownRow({}); });
+    $("#cancel-car").addEventListener("click", function () { $("#car-editor").hidden = true; });
+    $("#save-car").addEventListener("click", saveCar);
+
+    $("#photo-input").addEventListener("change", async function (ev) {
+      var files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      toast("بيرفع الصور...", 4000);
+      try {
+        for (var i = 0; i < files.length; i++) {
+          var url = await upload(files[i], "cars");
+          state.draftPhotos.push(url);
+        }
+        renderPhotos(state.draftPhotos);
+        toast("الصور اترفعت");
+      } catch (e) { toast("مشكلة في رفع الصور: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    $("#doc-input").addEventListener("change", async function (ev) {
+      var files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      toast("بيرفع المستندات...", 4000);
+      try {
+        for (var i = 0; i < files.length; i++) {
+          var url = await upload(files[i], "docs");
+          state.draftDocs.push(url);
+        }
+        renderDocs(state.draftDocs);
+        toast("المستندات اترفعت");
+      } catch (e) { toast("مشكلة في رفع المستندات: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    state.draftPhotos = (c.photos || []).slice();
+    state.draftDocs = (c.docs || []).slice();
+    $("#car-editor").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function field(label, inputHtml) {
+    return '<label class="field"><span>' + esc(label) + "</span>" + inputHtml + "</label>";
+  }
+
+  function renderPhotos(list) {
+    var box = $("#photo-thumbs");
+    if (!box) return;
+    box.innerHTML = list.map(function (u, i) {
+      return '<div class="thumb"><img src="' + esc(u) + '" alt="" /><button data-rm-photo="' + i + '">×</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-rm-photo]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.draftPhotos.splice(Number(b.getAttribute("data-rm-photo")), 1);
+        renderPhotos(state.draftPhotos);
+      });
+    });
+  }
+
+  function renderDocs(list) {
+    var box = $("#doc-thumbs");
+    if (!box) return;
+    box.innerHTML = list.map(function (u, i) {
+      return '<div class="thumb"><img src="' + esc(u) + '" alt="" /><button data-rm-doc="' + i + '">×</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-rm-doc]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.draftDocs.splice(Number(b.getAttribute("data-rm-doc")), 1);
+        renderDocs(state.draftDocs);
+      });
+    });
+  }
+
+  function addItemRow(it) {
+    var box = $("#items-box");
+    var row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML =
+      '<input class="i-label" placeholder="اسم البند (مثال: الموتور)" value="' + esc(it.label || "") + '" />' +
+      '<select class="i-status">' +
+        '<option value="ok"' + (it.status === "ok" || !it.status ? " selected" : "") + ">سليم</option>" +
+        '<option value="note"' + (it.status === "note" ? " selected" : "") + ">ملاحظة</option>" +
+        '<option value="fix"' + (it.status === "fix" ? " selected" : "") + ">محتاج تصليح</option>" +
+      "</select>" +
+      '<input class="i-note note" placeholder="ملاحظة (اختياري)" value="' + esc(it.note || "") + '" />' +
+      '<button class="mini mini--danger del" type="button">حذف البند</button>';
+    row.querySelector(".del").addEventListener("click", function () { row.remove(); });
+    box.appendChild(row);
+  }
+
+  function addBreakdownRow(b) {
+    var box = $("#breakdown-box");
+    var row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML =
+      '<input class="b-label" placeholder="اسم البند (مثال: الحالة الميكانيكية)" value="' + esc(b.label || "") + '" />' +
+      '<input class="b-value" type="number" step="0.1" min="0" max="5" placeholder="من 5" value="' + esc(b.value || "") + '" />' +
+      '<button class="mini mini--danger del" type="button">حذف</button>';
+    row.querySelector(".del").addEventListener("click", function () { row.remove(); });
+    box.appendChild(row);
+  }
+
+  async function saveCar() {
+    var name = $("#f-name").value.trim();
+    if (!name) { toast("اكتب اسم العربية الأول"); return; }
+
+    var items = Array.from(document.querySelectorAll("#items-box .item-row")).map(function (r) {
+      return {
+        label: r.querySelector(".i-label").value.trim(),
+        status: r.querySelector(".i-status").value,
+        note: r.querySelector(".i-note").value.trim()
+      };
+    }).filter(function (i) { return i.label; });
+
+    var breakdown = Array.from(document.querySelectorAll("#breakdown-box .item-row")).map(function (r) {
+      return {
+        label: r.querySelector(".b-label").value.trim(),
+        value: Number(r.querySelector(".b-value").value || 0)
+      };
+    }).filter(function (b) { return b.label; });
+
+    var payload = {
+      name: name,
+      year: Number($("#f-year").value) || null,
+      price: Number($("#f-price").value) || 0,
+      mileage: Number($("#f-mileage").value) || 0,
+      transmission: $("#f-transmission").value.trim(),
+      fuel: $("#f-fuel").value.trim(),
+      color: $("#f-color").value.trim(),
+      status: $("#f-status").value.trim() || "متاحة",
+      photos: state.draftPhotos || [],
+      docs: state.draftDocs || [],
+      inspection: {
+        summary: $("#f-insp-summary").value.trim(),
+        date: $("#f-insp-date").value.trim(),
+        items: items
+      },
+      rating: {
+        overall: Number($("#f-rating").value || 0),
+        verdict: $("#f-verdict").value.trim(),
+        breakdown: breakdown
+      },
+      updated_at: new Date().toISOString()
+    };
+
+    var res;
+    if (state.editing) {
+      res = await sb.from("cars").update(payload).eq("id", state.editing);
+    } else {
+      payload.sort_order = state.cars.length;
+      res = await sb.from("cars").insert(payload);
+    }
+    if (res.error) { toast("مش عارف أحفظ: " + res.error.message, 5000); return; }
+    toast("العربية اتحفظت ✓");
+    $("#car-editor").hidden = true;
+    loadCars();
+  }
+
+  /* ---------- إعدادات المعرض ---------- */
+  async function loadShop() {
+    var res = await sb.from("shop").select("*").eq("id", 1).single();
+    if (res.error) { toast("مشكلة في تحميل بيانات المعرض: " + res.error.message, 4000); return; }
+    state.shop = res.data;
+    renderSettings();
+  }
+
+  function renderSettings() {
+    var s = state.shop || {};
+    state.draftLogo = s.logo_url || "";
+    state.draftHero = s.hero_url || "";
+
+    $("#settings-form").innerHTML =
+      '<div class="editor-card">' +
+        '<div class="editor-grid">' +
+          field("اسم المعرض", '<input id="s-name" value="' + esc(s.name || "") + '" />') +
+          field("الوصف القصير", '<input id="s-tagline" value="' + esc(s.tagline || "") + '" />') +
+          field("الموبايل", '<input id="s-phone" dir="ltr" value="' + esc(s.phone || "") + '" />') +
+          field("واتساب (20 + الرقم بدون 0)", '<input id="s-whatsapp" dir="ltr" value="' + esc(s.whatsapp || "") + '" />') +
+          field("مواعيد العمل", '<input id="s-hours" value="' + esc(s.hours || "") + '" />') +
+          field("العنوان", '<input id="s-address" value="' + esc(s.address || "") + '" />') +
+          field("لينك الموقع على الخريطة", '<input id="s-maps" dir="ltr" value="' + esc(s.maps_query || "") + '" />') +
+        "</div>" +
+        field("مقدمة الصفحة الرئيسية", '<textarea id="s-intro">' + esc(s.intro || "") + "</textarea>") +
+
+        '<div class="editor-section"><h3>لوجو المعرض</h3>' +
+          '<div class="thumbs" id="logo-thumb"></div>' +
+          '<label class="file-btn">+ ارفع اللوجو<input type="file" id="logo-input" accept="image/*" /></label>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>صورة المعرض</h3>' +
+          '<p class="hint">صورة للمعرض أو واجهة المحل، بتظهر خلفية في أول الصفحة الرئيسية.</p>' +
+          '<div class="thumbs" id="hero-thumb"></div>' +
+          '<label class="file-btn">+ ارفع صورة المعرض<input type="file" id="hero-input" accept="image/*" /></label>' +
+        "</div>" +
+
+        '<div class="editor-actions"><button class="btn btn--dark" id="save-shop">حفظ البيانات</button></div>' +
+      "</div>";
+
+    renderOne("#logo-thumb", state.draftLogo);
+    renderOne("#hero-thumb", state.draftHero);
+
+    $("#logo-input").addEventListener("change", async function (ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      try { state.draftLogo = await upload(f, "shop", "shop"); renderOne("#logo-thumb", state.draftLogo); toast("اللوجو اترفع"); }
+      catch (e) { toast("مشكلة في رفع اللوجو: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    $("#hero-input").addEventListener("change", async function (ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      try { state.draftHero = await upload(f, "shop", "shop"); renderOne("#hero-thumb", state.draftHero); toast("صورة المعرض اترفعت"); }
+      catch (e) { toast("مشكلة في رفع الصورة: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    $("#save-shop").addEventListener("click", saveShop);
+  }
+
+  function renderOne(sel, url) {
+    var box = $(sel);
+    if (!box) return;
+    box.innerHTML = url
+      ? '<div class="thumb"><img src="' + esc(url) + '" alt="" /><button data-rm="1">×</button></div>'
+      : '<p class="hint">لسه مفيش صورة.</p>';
+    var b = box.querySelector("[data-rm]");
+    if (b) b.addEventListener("click", function () {
+      if (sel === "#logo-thumb") { state.draftLogo = ""; renderOne(sel, ""); }
+      else { state.draftHero = ""; renderOne(sel, ""); }
+    });
+  }
+
+  async function saveShop() {
+    var payload = {
+      name: $("#s-name").value.trim(),
+      tagline: $("#s-tagline").value.trim(),
+      phone: $("#s-phone").value.trim(),
+      whatsapp: $("#s-whatsapp").value.replace(/[^0-9]/g, ""),
+      hours: $("#s-hours").value.trim(),
+      address: $("#s-address").value.trim(),
+      maps_query: $("#s-maps").value.trim(),
+      intro: $("#s-intro").value.trim(),
+      logo_url: state.draftLogo || null,
+      hero_url: state.draftHero || null,
+      updated_at: new Date().toISOString()
+    };
+    var res = await sb.from("shop").update(payload).eq("id", 1);
+    if (res.error) { toast("مش عارف أحفظ: " + res.error.message, 5000); return; }
+    toast("بيانات المعرض اتحفظت ✓");
+    loadShop();
+  }
+
+  /* ---------- بدء ---------- */
+  (async function init() {
+    var sess = await sb.auth.getSession();
+    if (sess.data && sess.data.session) showApp();
+    else showLogin();
+  })();
+})();

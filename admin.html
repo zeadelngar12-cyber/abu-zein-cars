@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة المعرض | أبو زين للعربيات</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#10243c" />
+  <link rel="icon" href="assets/logo.svg" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/admin.css" />
+</head>
+<body class="admin-body">
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__logo" src="assets/logo.svg" alt="شعار" width="46" height="46" />
+        <span class="brand__text">
+          <strong>لوحة معرض أبو زين</strong>
+          <small>إدارة العربيات وبيانات المعرض</small>
+        </span>
+      </a>
+      <div class="admin-head-actions">
+        <a class="btn btn--line btn--sm" href="index.html" target="_blank" rel="noopener">الموقع</a>
+        <button class="btn btn--gold btn--sm" id="logout-btn" hidden>خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة الدخول -->
+  <main class="wrap admin-main" id="login-view">
+    <div class="panel admin-login">
+      <h1 class="panel__title">دخول صاحب المعرض</h1>
+      <p class="panel__note">اكتب الإيميل والباسورد اللي اتفقنا عليهم. الدخول ده لصاحب المعرض بس.</p>
+      <form id="login-form" class="admin-form">
+        <label class="field"><span>الإيميل</span>
+          <input type="email" id="email" autocomplete="username" dir="ltr" required />
+        </label>
+        <label class="field"><span>الباسورد</span>
+          <input type="password" id="password" autocomplete="current-password" dir="ltr" required />
+        </label>
+        <button class="btn btn--dark" type="submit" id="login-btn">دخول</button>
+        <p class="admin-error" id="login-error" hidden></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- لوحة التحكم -->
+  <main class="wrap admin-main" id="app-view" hidden>
+    <div class="tabs">
+      <button class="tab is-active" data-tab="cars">العربيات</button>
+      <button class="tab" data-tab="settings">إعدادات المعرض</button>
+    </div>
+
+    <section id="tab-cars">
+      <div class="admin-toolbar">
+        <h2 class="admin-h2">العربيات في المعرض</h2>
+        <button class="btn btn--gold" id="add-car">+ أضف عربية</button>
+      </div>
+      <div id="cars-list" class="admin-list"></div>
+      <div id="car-editor" hidden></div>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <h2 class="admin-h2">بيانات المعرض</h2>
+      <div id="settings-form"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

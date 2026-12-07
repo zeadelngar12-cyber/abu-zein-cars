@@ -63,6 +63,18 @@
     document.querySelectorAll("[data-shop-wa]").forEach(function (n) {
       n.setAttribute("href", waLink("السلام عليكم، عايز أستفسر عن العربيات المتاحة عندكم في " + SHOP.name));
     });
+    document.querySelectorAll(".brand__logo").forEach(function (img) {
+      if (SHOP.logo) img.src = SHOP.logo;
+    });
+    if (SHOP.hero) {
+      var hero = document.querySelector(".hero");
+      if (hero) {
+        hero.style.backgroundImage =
+          "linear-gradient(165deg, rgba(16,36,60,.88), rgba(27,68,112,.92)), url(" + SHOP.hero + ")";
+        hero.style.backgroundSize = "cover";
+        hero.style.backgroundPosition = "center";
+      }
+    }
     if (document.title.indexOf("تفاصيل") === -1) {
       document.title = SHOP.name + " | " + SHOP.tagline;
     }
@@ -174,7 +186,7 @@
     var bars = (car.rating.breakdown || []).map(function (b) {
       var pct = Math.max(0, Math.min(100, (Number(b.value) / 5) * 100));
       return (
-        '<div class="bar-row"><span>' + esc(b.label) + "</span><span>" + esc(b.value) + " / 5</span>" +
+        '<div class="bar-row"><span>' + esc(b.label) + "</span><span>" + esc(b.value) + " من 5</span>" +
         '<div class="bar"><div class="bar__fill" style="width:' + pct + '%"></div></div></div>'
       );
     }).join("");
@@ -217,7 +229,7 @@
         '<h2 class="panel__title">تقييمي للعربية</h2>' +
         '<p class="panel__note">التقييم ده رأيي الشخصي بعد فحص العربية، مش تقييم تجاري.</p>' +
         '<div class="rating-top">' +
-          '<div class="rating-big">' + esc(car.rating.overall) + "<span> / 5</span></div>" +
+          '<div class="rating-big">' + esc(car.rating.overall) + "<span> من 5</span></div>" +
           stars(car.rating.overall) +
         "</div>" +
         '<p class="verdict">' + esc(car.rating.verdict) + "</p>" +
@@ -228,7 +240,19 @@
         '<h2 class="panel__title">تقرير الفحص والتوثيق</h2>' +
         '<p class="panel__note">' + esc(car.inspection.summary) + " — آخر فحص: " + esc(car.inspection.date) + "</p>" +
         '<div style="margin-top:8px">' + checks + "</div>" +
-      "</section>";
+      "</section>" +
+      (car.docs && car.docs.length
+        ? '<section class="panel">' +
+            '<h2 class="panel__title">مستندات وتوثيق</h2>' +
+            '<p class="panel__note">صور الأوراق والتوثيق الخاص بالعربية (لو موجودة).</p>' +
+            '<div class="docs-grid">' +
+            car.docs.map(function (d) {
+              return '<a class="doc-thumb" href="' + esc(d) + '" target="_blank" rel="noopener">' +
+                '<img src="' + esc(d) + '" alt="مستند" loading="lazy" /></a>';
+            }).join("") +
+            "</div>" +
+          "</section>"
+        : "");
 
     // معرض الصور: الضغط على صورة صغيرة يغيّر الصورة الكبيرة
     body.querySelectorAll(".gallery__thumb").forEach(function (btn) {
@@ -258,8 +282,79 @@
     );
   }
 
+  /* ---------- تحميل البيانات من قاعدة البيانات ---------- */
+  var SB = window.AZ_CONFIG || null;
+
+  function sbHeaders() {
+    return { apikey: SB.supabaseKey, Authorization: "Bearer " + SB.supabaseKey };
+  }
+
+  function formatPhone(v) {
+    var d = String(v || "").replace(/[^0-9]/g, "");
+    if (d.length === 11) return d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7);
+    return v;
+  }
+
+  async function loadData() {
+    if (!SB || !window.fetch) return;
+    try {
+      var shopRes = await fetch(SB.supabaseUrl + "/rest/v1/shop?select=*&id=eq.1", { headers: sbHeaders() });
+      var carsRes = await fetch(
+        SB.supabaseUrl + "/rest/v1/cars?select=*&is_hidden=eq.false&order=sort_order.asc",
+        { headers: sbHeaders() }
+      );
+      if (!shopRes.ok || !carsRes.ok) return;
+
+      var shops = await shopRes.json();
+      var cars = await carsRes.json();
+
+      if (shops && shops.length) {
+        var s = shops[0];
+        SHOP = {
+          name: s.name || SHOP.name,
+          tagline: s.tagline || SHOP.tagline,
+          intro: s.intro || SHOP.intro,
+          phoneDisplay: formatPhone(s.phone) || SHOP.phoneDisplay,
+          phone: s.phone || SHOP.phone,
+          whatsapp: s.whatsapp || SHOP.whatsapp,
+          address: s.address || "",
+          workingHours: s.hours || SHOP.workingHours,
+          mapsQuery: s.maps_query || "",
+          logo: s.logo_url || SHOP.logo,
+          hero: s.hero_url || ""
+        };
+      }
+
+      if (Array.isArray(cars) && cars.length) {
+        CARS = cars.map(function (c) {
+          return {
+            id: c.id,
+            name: c.name,
+            year: c.year,
+            price: c.price,
+            mileage: c.mileage,
+            transmission: c.transmission,
+            fuel: c.fuel,
+            color: c.color,
+            status: c.status || "متاحة",
+            photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
+            docs: c.docs || [],
+            inspection: c.inspection || { summary: "", date: "", items: [] },
+            rating: c.rating || { overall: 0, verdict: "", breakdown: [] }
+          };
+        });
+      }
+    } catch (e) {
+      /* لو الاتصال وقع، الموقع بيفضل شغال ببيانات data/cars.js */
+    }
+  }
+
   /* ---------- تشغيل ---------- */
-  fillShopBasics();
-  renderHome();
-  renderDetail();
+  async function boot() {
+    await loadData();
+    fillShopBasics();
+    renderHome();
+    renderDetail();
+  }
+  boot();
 })();
