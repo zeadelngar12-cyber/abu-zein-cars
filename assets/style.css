@@ -1,3 +1,6 @@
+/* [hidden] لازم يغلب أي display في الستايل */
+[hidden]{display:none!important}
+
 /* =========================================================
    أبو زين للعربيات — ستايل الموقع (موبايل أولًا)
    ========================================================= */
@@ -39,11 +42,37 @@ p{margin:0}
 /* الهيدر */
 .site-header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;box-shadow:0 2px 14px rgba(16,36,60,.18)}
 .site-header__inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand__logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+.brand__logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto;object-fit:contain;background:#fff}
 .brand__text{display:flex;flex-direction:column;min-width:0}
 .brand__text strong{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand__text small{font-size:11.5px;color:#b9c8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* اللوجو المكتوب: اسم المعرض بخط قوي بدل أيقونة */
+.wordmark{display:flex;flex-direction:column;align-items:flex-start;line-height:1;min-width:0}
+.wordmark__main{
+  font-size:26px;font-weight:800;color:#e9c766;
+  padding-block-end:5px;white-space:nowrap;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .wordmark__main{
+    background:linear-gradient(180deg,#f9edbe 6%,#e6c76b 42%,#bd9420 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+}
+.wordmark__sub{
+  padding-top:5px;font-size:12.5px;font-weight:600;
+  color:#e2ebf4;opacity:.95;white-space:nowrap;
+}
+.wordmark__sub::after{
+  content:"";display:block;width:36px;height:2px;margin-top:7px;border-radius:2px;
+  background:linear-gradient(90deg,#e6c76b,rgba(230,199,107,.08));
+}
+.wordmark--sm .wordmark__main{font-size:19px;padding-block-end:5px}
+.wordmark--sm .wordmark__sub{font-size:10.5px;padding-top:4px}
+.wordmark--sm .wordmark__sub::after{width:26px;height:1.5px;margin-top:5px}
+.site-footer__brand{margin:0 0 6px}
 
 /* الأزرار */
 .btn{

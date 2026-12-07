@@ -63,8 +63,23 @@
     document.querySelectorAll("[data-shop-wa]").forEach(function (n) {
       n.setAttribute("href", waLink("السلام عليكم، عايز أستفسر عن العربيات المتاحة عندكم في " + SHOP.name));
     });
+    // اللوجو: لو صاحب المعرض رفع صورة لوجو تظهر هي، وإلا يظهر الاسم بخط اللوجو.
+    // أيقونة النسخة الأولى (assets/logo.svg) مش لوجو حقيقي، فبتتحسب كأن مفيش لوجو.
+    var customLogo = SHOP.logo && !/logo\.svg$/i.test(SHOP.logo) ? SHOP.logo : "";
+    var fullName = (SHOP.name || "أبو زين للعربيات").trim();
+    var parts = fullName.split(/\s+/);
+    var nameMain = parts.slice(0, 2).join(" ");
+    var nameSub = parts.slice(2).join(" ");
+    document.querySelectorAll(".wordmark").forEach(function (w) {
+      var m = w.querySelector("[data-shop-name-main]");
+      var s = w.querySelector("[data-shop-name-sub]");
+      if (m) m.textContent = nameMain;
+      if (s) { s.textContent = nameSub; s.hidden = !nameSub; }
+      w.hidden = !!customLogo;
+    });
     document.querySelectorAll(".brand__logo").forEach(function (img) {
-      if (SHOP.logo) img.src = SHOP.logo;
+      if (customLogo) { img.src = customLogo; img.hidden = false; }
+      else { img.hidden = true; }
     });
     if (SHOP.hero) {
       var hero = document.querySelector(".hero");
