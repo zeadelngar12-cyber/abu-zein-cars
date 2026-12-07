@@ -5,6 +5,66 @@
 (function () {
   "use strict";
 
+  /* ---------- أيقونات التواصل (SVG مضمّن، مفيش تحميل إضافي) ---------- */
+  var SOCIAL_ICONS = {
+    whatsapp:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.4.4-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.7 2.7 4.1 3.7 1.4.6 2 .7 2.7.6.4-.1 1.3-.5 1.5-1.1.2-.6.2-1 .1-1.1-.1-.2-.2-.2-.4-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1 0-1.9-.2-2.7-.5l-.4-.2-3 .8.8-2.9-.2-.4a8.2 8.2 0 1 1 5.5 3.2z"/></svg>',
+    facebook:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.6V4.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.6V14h2.7v8h3.2z"/></svg>',
+    messenger:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.4c0 3 1.2 5.6 3.2 7.4v3.2l2.9-1.6c.9.2 1.9.4 2.9.4 5.5 0 10-4.1 10-9.4S17.5 2 12 2zm1.6 12.6l-2.5-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.8-2.7-5.4 5.7z"/></svg>',
+    instagram:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0 3.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 9.9a3.9 3.9 0 1 1 0-7.8 3.9 3.9 0 0 1 0 7.8zm6.2-10.1a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z"/></svg>',
+    twitter:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3h3.2l-7 8 7.4 10h-5.8l-4.5-6.2L5.6 21H2.4l7.4-8.5L2.7 3h5.9l4.2 5.8L17.5 3zm-1.1 16h1.8L7.4 4.9H5.5L16.4 19z"/></svg>',
+    tiktok:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2h-3v13.1a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.5a5.7 5.7 0 1 0 5.1 5.7V8.6c1 .7 2.2 1.1 3.5 1.1V6.6a3.6 3.6 0 0 1-3.8-3.6V2z"/></svg>',
+    youtube:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2s-.2-1.4-.8-2c-.7-.8-1.6-.8-2-.9C16.2 4.1 12 4.1 12 4.1s-4.2 0-6.8.2c-.4 0-1.3.1-2 .9-.6.6-.8 2-.8 2S2.2 8.9 2.2 10.5v1.5c0 1.7.2 3.3.2 3.3s.2 1.4.8 2c.7.8 1.7.8 2.1.9 1.5.1 6.7.2 6.7.2s4.2 0 6.8-.2c.4 0 1.3-.1 2-.9.6-.6.8-2 .8-2s.2-1.7.2-3.3v-1.5c0-1.7-.2-3.3-.2-3.3zM9.9 14.1V8.6l5.6 2.8-5.6 2.7z"/></svg>'
+  };
+
+  var SOCIALS = [
+    { key: "whatsapp", label: "واتساب" },
+    { key: "facebook", label: "فيسبوك" },
+    { key: "messenger", label: "ماسنجر" },
+    { key: "instagram", label: "إنستجرام" },
+    { key: "twitter", label: "إكس (تويتر)" },
+    { key: "tiktok", label: "تيك توك" },
+    { key: "youtube", label: "يوتيوب" }
+  ];
+
+  // بيحوّل اللي اتكتب في الإعدادات للينك سليم، أو بيرجع فاضي لو الخانة مش متظبطة
+  function socialHref(kind, raw) {
+    var v = String(raw == null ? "" : raw).trim();
+    if (!v) return "";
+    if (kind === "whatsapp") {
+      if (/^https?:\/\//i.test(v)) return v;
+      var digits = v.replace(/[^0-9]/g, "");
+      return digits.length >= 8 ? "https://wa.me/" + digits : "";
+    }
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(v)) return "https://" + v.replace(/^\/+/, "");
+    return "";
+  }
+
+  function renderSocials() {
+    var box = document.getElementById("socials");
+    if (!box) return;
+    var soc = SHOP.social || {};
+    var html = "";
+    SOCIALS.forEach(function (item) {
+      var raw = item.key === "whatsapp" ? (soc.whatsapp || SHOP.whatsapp) : soc[item.key];
+      var href = socialHref(item.key, raw);
+      if (!href) return;
+      html +=
+        '<a href="' + esc(href) + '" target="_blank" rel="noopener" data-brand="' + item.key +
+        '" aria-label="' + esc(item.label) + '" title="' + esc(item.label) + '">' +
+        SOCIAL_ICONS[item.key] + "</a>";
+    });
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+
   var STATUS_TEXT = { ok: "سليم", note: "ملاحظة", fix: "محتاج تصليح" };
   var STATUS_ICON = { ok: "✓", note: "!", fix: "✕" };
 
@@ -93,6 +153,7 @@
     if (document.title.indexOf("تفاصيل") === -1) {
       document.title = SHOP.name + " | " + SHOP.tagline;
     }
+    renderSocials();
   }
 
   /* ---------- الصفحة الرئيسية ---------- */
@@ -336,7 +397,16 @@
           workingHours: s.hours || SHOP.workingHours,
           mapsQuery: s.maps_query || "",
           logo: s.logo_url || SHOP.logo,
-          hero: s.hero_url || ""
+          hero: s.hero_url || "",
+          social: {
+            whatsapp: s.whatsapp_url || "",
+            facebook: s.facebook_url || "",
+            messenger: s.messenger_url || "",
+            instagram: s.instagram_url || "",
+            twitter: s.twitter_url || "",
+            tiktok: s.tiktok_url || "",
+            youtube: s.youtube_url || ""
+          }
         };
       }
 

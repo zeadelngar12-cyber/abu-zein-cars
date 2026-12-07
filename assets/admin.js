@@ -417,6 +417,20 @@
           '<label class="file-btn">+ ارفع صورة المعرض<input type="file" id="hero-input" accept="image/*" /></label>' +
         "</div>" +
 
+        '<div class="editor-section"><h3>لينكات التواصل</h3>' +
+          '<p class="hint">حط اللينك كامل زي ما هو في المتصفح، مثل https://facebook.com/abuzeincars . أي خانة تسيبها فاضية، الأيقونة بتاعتها مش هتظهر على الموقع خالص.</p>' +
+          '<div class="editor-grid">' +
+            field("لينك فيسبوك", '<input id="s-facebook" dir="ltr" inputmode="url" placeholder="https://facebook.com/..." value="' + esc(s.facebook_url || "") + '" />') +
+            field("لينك إنستجرام", '<input id="s-instagram" dir="ltr" inputmode="url" placeholder="https://instagram.com/..." value="' + esc(s.instagram_url || "") + '" />') +
+            field("لينك ماسنجر", '<input id="s-messenger" dir="ltr" inputmode="url" placeholder="https://m.me/..." value="' + esc(s.messenger_url || "") + '" />') +
+            field("لينك إكس (تويتر)", '<input id="s-twitter" dir="ltr" inputmode="url" placeholder="https://x.com/..." value="' + esc(s.twitter_url || "") + '" />') +
+            field("لينك تيك توك", '<input id="s-tiktok" dir="ltr" inputmode="url" placeholder="https://tiktok.com/@..." value="' + esc(s.tiktok_url || "") + '" />') +
+            field("لينك يوتيوب", '<input id="s-youtube" dir="ltr" inputmode="url" placeholder="https://youtube.com/@..." value="' + esc(s.youtube_url || "") + '" />') +
+            field("لينك واتساب (اختياري)", '<input id="s-whatsapp-url" dir="ltr" inputmode="url" placeholder="https://wa.me/2010..." value="' + esc(s.whatsapp_url || "") + '" />') +
+          "</div>" +
+          '<p class="hint">خانة واتساب لو سبتها فاضية، أيقونة واتساب بتاخد نفس رقم الواتساب اللي فوق تلقائي.</p>' +
+        "</div>" +
+
         '<div class="editor-actions"><button class="btn btn--dark" id="save-shop">حفظ البيانات</button></div>' +
       "</div>" +
 
@@ -514,6 +528,13 @@
       intro: $("#s-intro").value.trim(),
       logo_url: state.draftLogo || null,
       hero_url: state.draftHero || null,
+      facebook_url: ($("#s-facebook").value || "").trim() || null,
+      instagram_url: ($("#s-instagram").value || "").trim() || null,
+      messenger_url: ($("#s-messenger").value || "").trim() || null,
+      twitter_url: ($("#s-twitter").value || "").trim() || null,
+      tiktok_url: ($("#s-tiktok").value || "").trim() || null,
+      youtube_url: ($("#s-youtube").value || "").trim() || null,
+      whatsapp_url: ($("#s-whatsapp-url").value || "").trim() || null,
       updated_at: new Date().toISOString()
     };
     var res = await sb.from("shop").update(payload).eq("id", 1);
