@@ -753,6 +753,30 @@
     };
   }
 
+  // لينك مؤقت (ساعة) لصورة ورقة. المستندات في باكت خاص، ومحدش يقدر يعمل
+  // لينك غير لو صاحب المعرض فعّل عرض أوراق العربية دي.
+  async function signDocPath(path) {
+    if (!path) return "";
+    if (/^https?:/i.test(path)) return path;        // لينك قديم عام
+    if (/^(assets\/|\/)/i.test(path)) return path;  // ملف جوه الموقع نفسه
+    try {
+      var url = SB.supabaseUrl + "/storage/v1/object/sign/car-docs/" +
+        path.split("/").map(encodeURIComponent).join("/");
+      var r = await fetchT(url, {
+        method: "POST",
+        headers: {
+          apikey: SB.supabaseKey,
+          Authorization: "Bearer " + SB.supabaseKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ expiresIn: 3600 })
+      }, 8000);
+      if (!r.ok) return "";
+      var j = await r.json();
+      return j && j.signedURL ? SB.supabaseUrl + "/storage/v1" + j.signedURL : "";
+    } catch (e) { return ""; }
+  }
+
   // صور الأوراق بتتجاب لوحدها، وبس للعربية اللي صاحب المعرض وافق يعرضها
   async function loadApprovedDocs(car) {
     if (!car || !car.docsPublic || !SB || !window.fetch) return;
@@ -764,7 +788,9 @@
       );
       if (!r.ok) return;
       var rows = await r.json();
-      if (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].docs)) car.docs = rows[0].docs;
+      var paths = (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].docs)) ? rows[0].docs : [];
+      var urls = await Promise.all(paths.map(signDocPath));
+      car.docs = urls.filter(function (u) { return !!u; });
     } catch (e) {}
   }
 

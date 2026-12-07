@@ -156,6 +156,27 @@
     return pub.data.publicUrl;
   }
 
+  /* المستندات بتروح لباكت خاص (car-docs)، وبنخزن المسار بس.
+     اللينك بيتولّد وقتي (ساعة) وللزوار المسموح لهم بس. */
+  var DOC_BUCKET = "car-docs";
+  async function uploadDoc(file) {
+    var safe = file.name.replace(/[^\w.\-]+/g, "_");
+    var path = "docs/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-" + safe;
+    var up = await sb.storage.from(DOC_BUCKET).upload(path, file, { cacheControl: "3600", upsert: false });
+    if (up.error) throw up.error;
+    return path;
+  }
+
+  // لينك مؤقت (ساعة) لعرض صورة ورقة في اللوحة
+  async function docPreview(pathOrUrl) {
+    if (!pathOrUrl) return "";
+    if (/^(https?:|assets\/|\/)/i.test(pathOrUrl)) return pathOrUrl;
+    try {
+      var r = await sb.storage.from(DOC_BUCKET).createSignedUrl(pathOrUrl, 3600);
+      return (r && r.data && r.data.signedUrl) || "";
+    } catch (e) { return ""; }
+  }
+
   /* ---------- محرر العربية ---------- */
   $("#add-car").addEventListener("click", function () { openEditor(null); });
 
@@ -264,8 +285,8 @@
       toast("بيرفع المستندات...", 4000);
       try {
         for (var i = 0; i < files.length; i++) {
-          var url = await upload(files[i], "docs");
-          state.draftDocs.push(url);
+          var path = await uploadDoc(files[i]);
+          state.draftDocs.push(path);
         }
         renderDocs(state.draftDocs);
         toast("المستندات اترفعت");
@@ -379,11 +400,15 @@
     });
   }
 
-  function renderDocs(list) {
+  async function renderDocs(list) {
     var box = $("#doc-thumbs");
     if (!box) return;
+    var urls = await Promise.all(list.map(docPreview));
     box.innerHTML = list.map(function (u, i) {
-      return '<div class="thumb"><img src="' + esc(u) + '" alt="" /><button data-rm-doc="' + i + '">×</button></div>';
+      var src = urls[i];
+      return '<div class="thumb">' +
+        (src ? '<img src="' + esc(src) + '" alt="" />' : '<span class="thumb__err">مش قادر أعرض الصورة</span>') +
+        '<button data-rm-doc="' + i + '">×</button></div>';
     }).join("");
     box.querySelectorAll("[data-rm-doc]").forEach(function (b) {
       b.addEventListener("click", function () {

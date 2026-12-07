@@ -75,3 +75,28 @@ create policy "photos admin update" on storage.objects for update to authenticat
 
 create policy "photos admin delete" on storage.objects for delete to authenticated
   using (bucket_id in ('cars','shop') and auth.jwt() ->> 'email' = 'zeadelngar12+abuzein@gmail.com');
+
+-- =========================================================
+-- مستندات العربيات في باكت خاص (مش متاح للزوار)
+-- الصور بتتخزن في bucket اسمه car-docs، والزائر بياخد لينك مؤقت
+-- (ساعة) وبيتولّد بس لو docs_public = true للعربية دي.
+-- =========================================================
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('car-docs', 'car-docs', false, 10485760)
+on conflict (id) do update set public = false;
+
+-- الأدمن بس (بالإيميل بتاعه) يرفع/يمسح في الباكت ده
+create policy car_docs_admin_rw on storage.objects for all to authenticated
+  using (bucket_id = 'car-docs' and (auth.jwt() ->> 'email') = 'zeadelngar12+abuzein@gmail.com')
+  with check (bucket_id = 'car-docs' and (auth.jwt() ->> 'email') = 'zeadelngar12+abuzein@gmail.com');
+
+-- الزوار: يقدروا يعملوا لينك مؤقت لملف بيخص عربية صاحب المعرض فعّل عرض أوراقها
+create policy car_docs_approved_read on storage.objects for select to anon
+  using (
+    bucket_id = 'car-docs'
+    and exists (
+      select 1 from public.cars c
+      where c.docs_public = true and c.is_hidden = false
+        and storage.objects.name = any (c.docs)
+    )
+  );
