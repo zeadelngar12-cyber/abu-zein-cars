@@ -90,13 +90,25 @@ p{margin:0}
 .btn--line{background:#fff;color:var(--navy);border-color:var(--line)}
 
 /* الهيرو */
-.hero{background:linear-gradient(165deg,#10243c 0%,#1b4470 78%,#245485 100%);color:#fff;padding:30px 0 34px;border-radius:0 0 26px 26px}
+.hero{background:linear-gradient(165deg,#10243c 0%,#1b4470 78%,#245485 100%);color:#fff;padding:30px 0 34px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
 .hero h1{font-size:clamp(25px,7vw,42px);font-weight:800;letter-spacing:-.2px}
 .hero__accent{color:var(--gold)}
 .hero__lead{margin-top:12px;color:#cfdbe8;font-size:15.5px;max-width:52ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#e6eef6}
 .hero__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* فيديو الهيرو: طبقة تحت الكلام، مع تعتيم عشان النص يفضل مقروء */
+.hero > .wrap{position:relative;z-index:2}
+.hero__media{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.hero__media::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(16,36,60,.55) 0%,rgba(16,36,60,.72) 55%,rgba(16,36,60,.9) 100%),
+    radial-gradient(120% 90% at 100% 45%,rgba(16,36,60,.55),rgba(16,36,60,0) 72%);
+}
+.hero__video{width:100%;height:100%;object-fit:cover;display:block;background:#0d1c2e}
+.hero--video .hero__scene{display:none}
 
 /* أقسام */
 .section{padding:30px 0}

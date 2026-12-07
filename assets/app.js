@@ -107,6 +107,80 @@
   }
 
   /* ---------- بيانات المعرض الثابتة (الاسم، الأرقام، العنوان) ---------- */
+  /* ---------- خلفية الهيرو: صورة ثابتة أو فيديو ---------- */
+  // صورة ثابتة خلف الهيرو (بتستخدم كاحتياطي لو مفيش فيديو أو الفيديو اتأخر/فشل)
+  function setHeroStill(url) {
+    var hero = document.querySelector(".hero");
+    if (!hero || !url) return;
+    hero.style.backgroundImage =
+      "linear-gradient(165deg, rgba(16,36,60,.88), rgba(27,68,112,.92)), url(" + url + ")";
+    hero.style.backgroundSize = "cover";
+    hero.style.backgroundPosition = "center";
+  }
+
+  function heroVideoAllowed() {
+    if (!window.matchMedia) return true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    var c = navigator.connection || navigator.mozConnection || {};
+    if (c.saveData) return false;                                   // المستخدم طالب توفير البيانات
+    if (/^(slow-2g|2g)$/.test(c.effectiveType || "")) return false; // نت ضعيف جدًا
+    return true;
+  }
+
+  // فيديو الهيرو: بيشتغل تلقائي بدون صوت وبيلف، ولو أي حاجة وقفت بنرجع للصورة الثابتة
+  function renderHeroVideo() {
+    var hero = document.querySelector(".hero");
+    var box = document.getElementById("hero-media");
+    if (!hero || !box) return;
+    var src = SHOP.heroVideo;
+    if (!src || !heroVideoAllowed()) return;
+
+    var poster = SHOP.heroPoster || SHOP.hero || "";
+    var v = document.createElement("video");
+    v.className = "hero__video";
+    v.muted = true;
+    v.defaultMuted = true;
+    v.loop = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.tabIndex = -1;
+    v.setAttribute("muted", "");
+    v.setAttribute("loop", "");
+    v.setAttribute("autoplay", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    v.setAttribute("preload", "metadata");
+    v.setAttribute("disablepictureinpicture", "");
+    v.setAttribute("aria-hidden", "true");
+    if (poster) v.setAttribute("poster", poster);
+    v.src = src;
+
+    function fallback() {
+      clearTimeout(timer);
+      hero.classList.remove("hero--video");
+      if (v.parentNode) v.parentNode.removeChild(v);
+      setHeroStill(poster);
+    }
+
+    var timer = setTimeout(function () { if (v.readyState < 3) fallback(); }, 9000);
+    v.addEventListener("error", fallback);
+    v.addEventListener("stalled", function () { if (!v.readyState) fallback(); });
+    v.addEventListener("canplay", function () { clearTimeout(timer); });
+
+    box.appendChild(v);
+    hero.classList.add("hero--video");
+    setHeroStill(poster);
+
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+    // آيفون أحيانًا بيمنع التشغيل التلقائي لحد أول لمسة
+    ["touchstart", "click"].forEach(function (ev) {
+      document.addEventListener(ev, function () {
+        if (v.paused) { var q = v.play(); if (q && q.catch) q.catch(function () {}); }
+      }, { once: true, passive: true });
+    });
+  }
+
   function fillShopBasics() {
     document.querySelectorAll("[data-shop-name]").forEach(function (n) {
       n.textContent = SHOP.name;
@@ -141,15 +215,8 @@
       if (customLogo) { img.src = customLogo; img.hidden = false; }
       else { img.hidden = true; }
     });
-    if (SHOP.hero) {
-      var hero = document.querySelector(".hero");
-      if (hero) {
-        hero.style.backgroundImage =
-          "linear-gradient(165deg, rgba(16,36,60,.88), rgba(27,68,112,.92)), url(" + SHOP.hero + ")";
-        hero.style.backgroundSize = "cover";
-        hero.style.backgroundPosition = "center";
-      }
-    }
+    setHeroStill(SHOP.hero);
+    renderHeroVideo();
     if (document.title.indexOf("تفاصيل") === -1) {
       document.title = SHOP.name + " | " + SHOP.tagline;
     }
@@ -574,6 +641,8 @@
           mapsQuery: s.maps_query || "",
           logo: s.logo_url || SHOP.logo,
           hero: s.hero_url || "",
+          heroVideo: s.hero_video_url || "",
+          heroPoster: s.hero_poster_url || "",
           social: {
             whatsapp: s.whatsapp_url || "",
             facebook: s.facebook_url || "",

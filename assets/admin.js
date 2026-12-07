@@ -398,6 +398,8 @@
     var s = state.shop || {};
     state.draftLogo = s.logo_url || "";
     state.draftHero = s.hero_url || "";
+    state.draftVideo = s.hero_video_url || "";
+    state.draftPoster = s.hero_poster_url || "";
 
     $("#settings-form").innerHTML =
       '<div class="editor-card">' +
@@ -421,6 +423,19 @@
           '<p class="hint">صورة للمعرض أو واجهة المحل، بتظهر خلفية في أول الصفحة الرئيسية.</p>' +
           '<div class="thumbs" id="hero-thumb"></div>' +
           '<label class="file-btn">+ ارفع صورة المعرض<input type="file" id="hero-input" accept="image/*" /></label>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>فيديو أول الصفحة (اختياري)</h3>' +
+          '<p class="hint">ارفع فيديو قصير يشتغل خلفية في أول الصفحة الرئيسية. الأحسن من 6 لـ 10 ثواني، بدون صوت، وحجمه 5 ميجا أو أقل. أقصى حجم مسموح 10 ميجا، وأي فيديو أكبر من كده مش هينفع يترفع.</p>' +
+          '<div class="thumbs" id="video-thumb"></div>' +
+          '<label class="file-btn">+ ارفع فيديو<input type="file" id="video-input" accept="video/mp4,video/webm,video/quicktime" /></label>' +
+          '<p class="hint" id="video-note"></p>' +
+        "</div>" +
+
+        '<div class="editor-section"><h3>صورة الفيديو (اختياري)</h3>' +
+          '<p class="hint">صورة تظهر مكان الفيديو لحد ما يبدأ يشتغل، ولو النت بطيء أو الفيديو مش موجود. لو سبتها فاضية بنستخدم صورة المعرض.</p>' +
+          '<div class="thumbs" id="poster-thumb"></div>' +
+          '<label class="file-btn">+ ارفع صورة الفيديو<input type="file" id="poster-input" accept="image/*" /></label>' +
         "</div>" +
 
         '<div class="editor-section"><h3>لينكات التواصل</h3>' +
@@ -454,6 +469,8 @@
 
     renderOne("#logo-thumb", state.draftLogo);
     renderOne("#hero-thumb", state.draftHero);
+    renderOne("#poster-thumb", state.draftPoster);
+    renderVideoPreview();
 
     $("#logo-input").addEventListener("change", async function (ev) {
       var f = ev.target.files[0]; if (!f) return;
@@ -466,6 +483,31 @@
       var f = ev.target.files[0]; if (!f) return;
       try { state.draftHero = await upload(f, "shop", "shop"); renderOne("#hero-thumb", state.draftHero); toast("صورة المعرض اترفعت"); }
       catch (e) { toast("مشكلة في رفع الصورة: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    $("#poster-input").addEventListener("change", async function (ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      try { state.draftPoster = await upload(f, "shop", "shop"); renderOne("#poster-thumb", state.draftPoster); toast("صورة الفيديو اترفعت"); }
+      catch (e) { toast("مشكلة في رفع الصورة: " + e.message, 5000); }
+      ev.target.value = "";
+    });
+
+    $("#video-input").addEventListener("change", async function (ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      var mb = f.size / (1024 * 1024);
+      if (mb > MAX_VIDEO_MB) {
+        toast("الفيديو كبير (" + mb.toFixed(1) + " ميجا). أقصى حجم 10 ميجا — اضغط الفيديو الأول وارفع تاني.", 7000);
+        ev.target.value = "";
+        return;
+      }
+      if (mb > WARN_VIDEO_MB) toast("الفيديو " + mb.toFixed(1) + " ميجا، شغال بس الأحسن تحت 5 ميجا.", 6000);
+      toast("بيرفع الفيديو... ممكن ياخد شوية", 9000);
+      try {
+        state.draftVideo = await upload(f, "shop", "shop");
+        renderVideoPreview();
+        toast("الفيديو اترفع ✓");
+      } catch (e) { toast("مشكلة في رفع الفيديو: " + e.message, 6000); }
       ev.target.value = "";
     });
 
@@ -509,6 +551,29 @@
     msg.hidden = false;
   }
 
+  var MAX_VIDEO_MB = 10;
+  var WARN_VIDEO_MB = 5;
+
+  function renderVideoPreview() {
+    var box = $("#video-thumb");
+    var note = $("#video-note");
+    if (!box) return;
+    if (!state.draftVideo) {
+      box.innerHTML = '<p class="hint">لسه مفيش فيديو. من غير فيديو، أول الصفحة بتظهر بصورة المعرض والحركة 3D زي دلوقتي.</p>';
+      if (note) note.textContent = "";
+      return;
+    }
+    box.innerHTML = '<div class="thumb thumb--video"><video src="' + esc(state.draftVideo) +
+      '" muted loop playsinline preload="metadata"></video><button data-rm-video="1">×</button></div>';
+    var v = box.querySelector("video");
+    if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    box.querySelector("[data-rm-video]").addEventListener("click", function () {
+      state.draftVideo = "";
+      renderVideoPreview();
+    });
+    if (note) note.textContent = "دوس \"حفظ البيانات\" عشان الفيديو يتثبت على الموقع.";
+  }
+
   function renderOne(sel, url) {
     var box = $(sel);
     if (!box) return;
@@ -517,8 +582,10 @@
       : '<p class="hint">لسه مفيش صورة.</p>';
     var b = box.querySelector("[data-rm]");
     if (b) b.addEventListener("click", function () {
-      if (sel === "#logo-thumb") { state.draftLogo = ""; renderOne(sel, ""); }
-      else { state.draftHero = ""; renderOne(sel, ""); }
+      if (sel === "#logo-thumb") { state.draftLogo = ""; }
+      else if (sel === "#poster-thumb") { state.draftPoster = ""; }
+      else { state.draftHero = ""; }
+      renderOne(sel, "");
     });
   }
 
@@ -534,6 +601,8 @@
       intro: $("#s-intro").value.trim(),
       logo_url: state.draftLogo || null,
       hero_url: state.draftHero || null,
+      hero_video_url: state.draftVideo || null,
+      hero_poster_url: state.draftPoster || null,
       facebook_url: ($("#s-facebook").value || "").trim() || null,
       instagram_url: ($("#s-instagram").value || "").trim() || null,
       messenger_url: ($("#s-messenger").value || "").trim() || null,
