@@ -474,9 +474,16 @@
   }
 
   /* ---------- بدء ---------- */
+  var ADMIN_EMAIL = "zeadelngar12+abuzein@gmail.com";
+
   (async function init() {
     var sess = await sb.auth.getSession();
-    if (sess.data && sess.data.session) showApp();
-    else showLogin();
+    var s = sess.data && sess.data.session;
+    if (s && s.user && String(s.user.email || "").toLowerCase() === ADMIN_EMAIL) {
+      showApp();
+    } else {
+      if (s) await sb.auth.signOut();
+      showLogin();
+    }
   })();
 })();

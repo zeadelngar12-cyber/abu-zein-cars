@@ -355,6 +355,7 @@
     fillShopBasics();
     renderHome();
     renderDetail();
+    document.dispatchEvent(new Event("az:ready"));
   }
   boot();
 })();

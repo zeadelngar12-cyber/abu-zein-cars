@@ -1,0 +1,79 @@
+/* =========================================================
+   طبقات وعمق 3D للموقع العام (خفيف: transform/opacity بس)
+   ========================================================= */
+:root{
+  --sh-1:0 1px 2px rgba(16,36,60,.06),0 6px 14px rgba(16,36,60,.08);
+  --sh-2:0 2px 4px rgba(16,36,60,.06),0 14px 28px rgba(16,36,60,.12),0 32px 64px rgba(16,36,60,.10);
+  --sh-3:0 30px 60px -20px rgba(16,36,60,.45);
+}
+body{
+  background:
+    radial-gradient(900px 500px at 50% -8%, #e9eff6 0%, rgba(233,239,246,0) 70%),
+    linear-gradient(180deg,#eef2f7,#f4f6f8 42%);
+  background-attachment:fixed;
+}
+.site-header{box-shadow:0 10px 30px rgba(16,36,60,.28)}
+
+/* الهيرو كمسرح */
+.hero{position:relative;overflow:hidden;perspective:1000px;border-radius:0 0 32px 32px;box-shadow:0 24px 60px -24px rgba(16,36,60,.55)}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 300px at 85% 8%, rgba(201,162,39,.22), transparent 62%),
+    radial-gradient(520px 320px at 8% 92%, rgba(96,156,224,.26), transparent 66%);
+}
+.hero .wrap{position:relative;transform-style:preserve-3d}
+.hero h1{text-shadow:0 2px 0 rgba(0,0,0,.16),0 18px 40px rgba(0,0,0,.32)}
+.hero__actions .btn{box-shadow:0 10px 24px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.28);transform:translateZ(18px)}
+.chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.16)}
+
+/* مسرح صور العربيات */
+.hero__scene{position:relative;height:196px;margin-top:26px;perspective:900px;transform-style:preserve-3d}
+.scene-card{
+  position:absolute;top:0;left:50%;width:236px;height:154px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.3);box-shadow:var(--sh-3);
+  transform:translateX(-50%);animation:floaty 7s ease-in-out infinite;background:#0d1c2e;
+}
+.scene-card img{width:100%;height:100%;object-fit:cover;display:block}
+.scene-card:nth-child(1){z-index:3;transform:translateX(-50%) translateZ(60px) rotateY(-8deg);animation-delay:0s}
+.scene-card:nth-child(2){z-index:2;transform:translateX(-92%) translateY(14px) translateZ(6px) rotateY(18deg) scale(.9);opacity:.92;animation-delay:-2.3s}
+.scene-card:nth-child(3){z-index:1;transform:translateX(-8%) translateY(26px) translateZ(-50px) rotateY(-26deg) scale(.84);opacity:.75;animation-delay:-4.6s}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-10px}}
+@media (min-width:760px){
+  .hero__scene{height:290px;margin-top:34px}
+  .scene-card{width:330px;height:214px;border-radius:20px}
+}
+
+/* كروت العربيات */
+.cars-grid{perspective:1200px}
+.car-card{position:relative;transform-style:preserve-3d;box-shadow:var(--sh-2);border-radius:20px;
+  transition:transform .3s cubic-bezier(.2,.8,.3,1),box-shadow .3s ease;will-change:transform}
+.car-card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:linear-gradient(155deg,rgba(255,255,255,.65),rgba(255,255,255,0) 42%);
+}
+.car-card:hover{box-shadow:var(--sh-3)}
+.car-card:hover::before{opacity:1}
+.car-card__media img{transform:translateZ(18px)}
+
+/* الأزرار */
+.btn{box-shadow:0 6px 16px rgba(16,36,60,.16),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 2px 8px rgba(16,36,60,.2)}
+.btn--gold{background:linear-gradient(180deg,#e2c052,#c9a227);box-shadow:0 10px 22px rgba(201,162,39,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn--wa{background:linear-gradient(180deg,#41e482,#25d366);box-shadow:0 10px 22px rgba(37,211,102,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn--dark{background:linear-gradient(180deg,#1b3a5c,#10243c);box-shadow:0 10px 22px rgba(16,36,60,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.sticky-cta{box-shadow:0 -10px 30px rgba(16,36,60,.16)}
+
+/* بانات صفحة العربية */
+.panel{position:relative;box-shadow:var(--sh-2);border-radius:20px}
+.panel::after{content:"";position:absolute;inset-inline:16px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+.gallery__main{box-shadow:var(--sh-3);border-radius:22px}
+.spec{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 10px rgba(16,36,60,.05)}
+.contact-card{box-shadow:var(--sh-2);border-radius:20px}
+.site-footer{box-shadow:0 -10px 30px rgba(16,36,60,.18)}
+
+@media (prefers-reduced-motion: reduce){
+  .scene-card{animation:none}
+  .car-card{transition:none}
+}
