@@ -53,7 +53,49 @@
     }, { passive: true });
   }
 
-  function init() { buildScene(); tilt(); parallax(); }
+  // رفع خفيف للعناصر وهي داخلة الشاشة وقت السكرول
+  function reveal() {
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var els = Array.prototype.slice.call(
+      document.querySelectorAll(".section__head, .panel, .car-card, .filters, .contact-card, .site-footer")
+    );
+    var vh = window.innerHeight || 800;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+    els.forEach(function (el) {
+      if (el.getBoundingClientRect().top > vh * 0.92) {
+        el.classList.add("reveal");
+        io.observe(el);
+      }
+    });
+  }
+
+  // ميل خفيف لصورة العربية الكبيرة (ماوس بس)
+  function galleryTilt() {
+    if (reduce || !window.matchMedia || !window.matchMedia("(hover:hover)").matches) return;
+    var g = document.querySelector(".gallery__main");
+    if (!g) return;
+    g.addEventListener("pointermove", function (e) {
+      var r = g.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      g.style.transform = "rotateX(" + (-py * 3).toFixed(2) + "deg) rotateY(" + (px * 4).toFixed(2) + "deg)";
+    });
+    g.addEventListener("pointerleave", function () { g.style.transform = ""; });
+  }
+
+  var started = false;
+  function init() {
+    if (started) return;
+    started = true;
+    buildScene(); tilt(); parallax(); reveal(); galleryTilt();
+  }
   document.addEventListener("az:ready", init);
   setTimeout(init, 900);
 })();
