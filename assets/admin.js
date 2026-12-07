@@ -418,6 +418,18 @@
         "</div>" +
 
         '<div class="editor-actions"><button class="btn btn--dark" id="save-shop">حفظ البيانات</button></div>' +
+      "</div>" +
+
+      '<div class="editor-card" id="pw-card">' +
+        '<h3 class="panel__title" style="font-size:17px;margin-bottom:6px">باسورد الدخول</h3>' +
+        '<p class="hint">من هنا تغيّر الباسورد اللي بتدخل بيه على اللوحة. مفيد وقت ما تسلّم الموقع لصاحب المعرض.</p>' +
+        '<div class="editor-grid">' +
+          field("الباسورد الحالي", '<input id="pw-current" type="password" dir="ltr" autocomplete="current-password" />') +
+          field("الباسورد الجديد", '<input id="pw-new" type="password" dir="ltr" autocomplete="new-password" />') +
+          field("تأكيد الباسورد الجديد", '<input id="pw-confirm" type="password" dir="ltr" autocomplete="new-password" />') +
+        "</div>" +
+        '<div class="editor-actions"><button type="button" class="btn btn--dark" id="save-pw">حفظ الباسورد</button></div>' +
+        '<p class="admin-ok" id="pw-msg" hidden></p>' +
       "</div>";
 
     renderOne("#logo-thumb", state.draftLogo);
@@ -438,6 +450,43 @@
     });
 
     $("#save-shop").addEventListener("click", saveShop);
+    $("#save-pw").addEventListener("click", changePassword);
+  }
+
+  /* ---------- تغيير باسورد الدخول ---------- */
+  async function changePassword() {
+    var msg = $("#pw-msg");
+    var cur = $("#pw-current").value;
+    var nw = $("#pw-new").value;
+    var cf = $("#pw-confirm").value;
+
+    function fail(t) {
+      msg.className = "admin-error";
+      msg.textContent = t;
+      msg.hidden = false;
+    }
+
+    msg.hidden = true;
+    if (!cur || !nw) return fail("اكتب الباسورد الحالي والجديد.");
+    if (nw.length < 6) return fail("الباسورد الجديد لازم 6 حروف أو أرقام على الأقل.");
+    if (nw !== cf) return fail("تأكيد الباسورد مش مطابق للباسورد الجديد.");
+
+    var sess = await sb.auth.getSession();
+    var email = sess.data && sess.data.session ? sess.data.session.user.email : "";
+    if (!email) return fail("مفيش جلسة دخول. اعمل خروج وادخل تاني.");
+
+    var check = await sb.auth.signInWithPassword({ email: email, password: cur });
+    if (check.error) return fail("الباسورد الحالي مش صح.");
+
+    var upd = await sb.auth.updateUser({ password: nw });
+    if (upd.error) return fail("مش عارف أغيّر الباسورد: " + upd.error.message);
+
+    $("#pw-current").value = "";
+    $("#pw-new").value = "";
+    $("#pw-confirm").value = "";
+    msg.className = "admin-ok";
+    msg.textContent = "تم تغيير الباسورد ✓ استخدم الباسورد الجديد في الدخول الجاي.";
+    msg.hidden = false;
   }
 
   function renderOne(sel, url) {
