@@ -28,6 +28,8 @@ let CARS = [
   /* ================= عربية 1 ================= */
   {
     id: "toyota-corolla-2019",
+    brand: "تويوتا",
+    condition: "used",
     name: "تويوتا كورولا",
     year: 2019,
     price: 620000,          // السعر بالجنيه
@@ -70,6 +72,8 @@ let CARS = [
   /* ================= عربية 2 ================= */
   {
     id: "hyundai-elantra-2021",
+    brand: "هيونداي",
+    condition: "used",
     name: "هيونداي إلنترا",
     year: 2021,
     price: 850000,
@@ -112,6 +116,8 @@ let CARS = [
   /* ================= عربية 3 ================= */
   {
     id: "nissan-sunny-2017",
+    brand: "نيسان",
+    condition: "used",
     name: "نيسان صني",
     year: 2017,
     price: 430000,

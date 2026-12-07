@@ -157,44 +157,216 @@
   }
 
   /* ---------- الصفحة الرئيسية ---------- */
-  function renderHome() {
+  /* ---------- الفلتر والبحث ---------- */
+  var FILTER = { brand: "", cond: "", q: "", yMin: "", yMax: "", pMin: "", pMax: "", trans: "", sort: "new" };
+
+  function carMatches(car, ignoreBrand) {
+    if (!ignoreBrand && FILTER.brand && (car.brand || "غير محدد") !== FILTER.brand) return false;
+    if (FILTER.cond && (car.condition || "used") !== FILTER.cond) return false;
+    if (FILTER.trans && String(car.transmission || "") !== FILTER.trans) return false;
+    var y = Number(car.year) || 0;
+    var pr = Number(car.price) || 0;
+    if (FILTER.yMin && y < Number(FILTER.yMin)) return false;
+    if (FILTER.yMax && y > Number(FILTER.yMax)) return false;
+    if (FILTER.pMin && pr < Number(FILTER.pMin)) return false;
+    if (FILTER.pMax && pr > Number(FILTER.pMax)) return false;
+    var q = FILTER.q.trim().toLowerCase();
+    if (q) {
+      var hay = [
+        car.name, car.brand, car.year, car.transmission, car.fuel, car.color, car.status,
+        car.rating && car.rating.verdict
+      ].join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function cardHtml(car) {
+    return (
+      '<a class="car-card" href="car.html?id=' + encodeURIComponent(car.id) + '">' +
+        '<div class="car-card__media">' +
+          '<img src="' + esc(car.photos[0]) + '" alt="' + esc(car.name + " " + car.year) + '" loading="lazy" />' +
+          '<span class="badge">' + esc(car.status || "متاحة") + "</span>" +
+          '<span class="badge badge--year">' + esc(car.year) + "</span>" +
+        "</div>" +
+        '<div class="car-card__body">' +
+          '<h3 class="car-card__title">' + esc(car.name) + " " + esc(car.year) + "</h3>" +
+          '<div class="meta">' +
+            "<span>" + km(car.mileage) + "</span>" +
+            "<span>" + esc(car.transmission) + "</span>" +
+            "<span>" + esc(car.fuel) + "</span>" +
+          "</div>" +
+          '<div class="car-card__foot">' +
+            '<span class="price">' + money(car.price) + "</span>" +
+            '<span class="rating-line">' + stars(car.rating.overall) + "<b>" + esc(car.rating.overall) + "</b></span>" +
+          "</div>" +
+        "</div>" +
+      "</a>"
+    );
+  }
+
+  function renderBrandChips() {
+    var box = document.getElementById("brand-chips");
+    if (!box) return;
+    var base = CARS.filter(function (c) { return carMatches(c, true); });
+    var counts = {};
+    base.forEach(function (c) {
+      var b = c.brand || "غير محدد";
+      counts[b] = (counts[b] || 0) + 1;
+    });
+    var html = '<button type="button" class="chip-btn' + (FILTER.brand ? "" : " is-active") +
+      '" data-brand="">الكل (' + base.length + ")</button>";
+    Object.keys(counts)
+      .sort(function (a, b) { return counts[b] - counts[a]; })
+      .forEach(function (b) {
+        html += '<button type="button" class="chip-btn' + (FILTER.brand === b ? " is-active" : "") +
+          '" data-brand="' + esc(b) + '">' + esc(b) + " (" + counts[b] + ")</button>";
+      });
+    box.innerHTML = html;
+  }
+
+  function renderCondChips() {
+    var box = document.getElementById("cond-chips");
+    if (!box) return;
+    var base = CARS.filter(function (c) { return carMatches(c, true); });
+    var used = base.filter(function (c) { return (c.condition || "used") === "used"; }).length;
+    var fresh = base.length - used;
+    var opts = [["", "الكل", base.length], ["used", "مستعملة", used], ["new", "جديدة", fresh]];
+    box.innerHTML = opts
+      .filter(function (o) { return o[0] === "" || o[2] > 0; })
+      .map(function (o) {
+        return '<button type="button" class="chip-btn' + (FILTER.cond === o[0] ? " is-active" : "") +
+          '" data-cond="' + o[0] + '">' + o[1] + " (" + o[2] + ")</button>";
+      })
+      .join("");
+  }
+
+  function applyFilters() {
     var grid = document.getElementById("cars-grid");
     if (!grid) return;
+    renderBrandChips();
+    renderCondChips();
+
+    var list = CARS.filter(function (c) { return carMatches(c); });
+    if (FILTER.sort === "cheap") list.sort(function (a, b) { return a.price - b.price; });
+    else if (FILTER.sort === "expensive") list.sort(function (a, b) { return b.price - a.price; });
+    else if (FILTER.sort === "old") list.sort(function (a, b) { return a.year - b.year; });
+    else list.sort(function (a, b) { return b.year - a.year; });
 
     var count = document.getElementById("cars-count");
+    var active = FILTER.brand || FILTER.cond || FILTER.q || FILTER.yMin || FILTER.yMax || FILTER.pMin || FILTER.pMax || FILTER.trans;
     if (count) {
-      count.textContent = CARS.length + " عربية متاحة دلوقتي — دوس على أي عربية تشوف تقرير فحصها وتقييمها.";
+      count.textContent = active
+        ? list.length + " عربية مطابقة من أصل " + CARS.length + " عربية"
+        : CARS.length + " عربية متاحة دلوقتي — دوس على أي عربية تشوف تقرير فحصها وتقييمها.";
     }
 
     if (!CARS.length) {
       grid.innerHTML = '<p class="empty">مفيش عربيات معروضة حاليًا. كلّمنا على واتساب تعرف المتاح.</p>';
       return;
     }
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty"><p>مفيش عربية مطابقة للفلتر ده.</p>' +
+        '<button type="button" class="btn btn--dark btn--sm" id="clear-filter">امسح الفلتر</button></div>';
+      var cb = document.getElementById("clear-filter");
+      if (cb) cb.addEventListener("click", clearFilters);
+      return;
+    }
+    grid.innerHTML = list.map(cardHtml).join("");
+  }
 
-    grid.innerHTML = CARS.map(function (car) {
-      return (
-        '<a class="car-card" href="car.html?id=' + encodeURIComponent(car.id) + '">' +
-          '<div class="car-card__media">' +
-            '<img src="' + esc(car.photos[0]) + '" alt="' + esc(car.name + " " + car.year) + '" loading="lazy" />' +
-            '<span class="badge">' + esc(car.status || "متاحة") + "</span>" +
-            '<span class="badge badge--year">' + esc(car.year) + "</span>" +
-          "</div>" +
-          '<div class="car-card__body">' +
-            '<h3 class="car-card__title">' + esc(car.name) + " " + esc(car.year) + "</h3>" +
-            '<div class="meta">' +
-              "<span>" + km(car.mileage) + "</span>" +
-              "<span>" + esc(car.transmission) + "</span>" +
-              "<span>" + esc(car.fuel) + "</span>" +
-            "</div>" +
-            '<div class="car-card__foot">' +
-              '<span class="price">' + money(car.price) + "</span>" +
-              '<span class="rating-line">' + stars(car.rating.overall) + "<b>" + esc(car.rating.overall) + "</b></span>" +
-            "</div>" +
-          "</div>" +
-        "</a>"
-      );
-    }).join("");
+  function clearFilters() {
+    FILTER.brand = ""; FILTER.cond = ""; FILTER.q = ""; FILTER.yMin = ""; FILTER.yMax = "";
+    FILTER.pMin = ""; FILTER.pMax = ""; FILTER.trans = "";
+    ["q", "y-min", "y-max", "p-min", "p-max"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    var tr = document.getElementById("trans");
+    if (tr) tr.value = "";
+    applyFilters();
+  }
 
+  function initFilterBounds() {
+    var prices = CARS.map(function (c) { return Number(c.price) || 0; }).filter(function (v) { return v > 0; });
+    var years = CARS.map(function (c) { return Number(c.year) || 0; }).filter(function (v) { return v > 0; });
+    var pMin = prices.length ? Math.min.apply(null, prices) : 0;
+    var pMax = prices.length ? Math.max.apply(null, prices) : 0;
+    var yMin = years.length ? Math.min.apply(null, years) : 0;
+    var yMax = years.length ? Math.max.apply(null, years) : 0;
+    var elP1 = document.getElementById("p-min");
+    var elP2 = document.getElementById("p-max");
+    var elY1 = document.getElementById("y-min");
+    var elY2 = document.getElementById("y-max");
+    if (elP1 && pMin) elP1.placeholder = fmt(pMin);
+    if (elP2 && pMax) elP2.placeholder = fmt(pMax);
+    if (elY1 && yMin) elY1.placeholder = String(yMin);
+    if (elY2 && yMax) elY2.placeholder = String(yMax);
+    var hint = document.getElementById("price-hint");
+    if (hint) {
+      hint.textContent = pMin
+        ? "الأسعار المتاحة دلوقتي من " + money(pMin) + " لـ " + money(pMax)
+        : "";
+    }
+  }
+
+  function bindFilters() {
+    var q = document.getElementById("q");
+    if (q) {
+      var t;
+      q.addEventListener("input", function () {
+        clearTimeout(t);
+        t = setTimeout(function () { FILTER.q = q.value; applyFilters(); }, 140);
+      });
+    }
+    var chips = document.getElementById("brand-chips");
+    if (chips) {
+      chips.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-brand]") : null;
+        if (!b) return;
+        FILTER.brand = b.getAttribute("data-brand") || "";
+        applyFilters();
+      });
+    }
+    var condBox = document.getElementById("cond-chips");
+    if (condBox) {
+      condBox.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-cond]") : null;
+        if (!b) return;
+        FILTER.cond = b.getAttribute("data-cond") || "";
+        applyFilters();
+      });
+    }
+    var panel = document.getElementById("filter-panel");
+    var more = document.getElementById("more-filters");
+    if (more && panel) {
+      more.addEventListener("click", function () {
+        panel.hidden = !panel.hidden;
+        more.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        more.textContent = panel.hidden ? "فلتر متقدم" : "إخفاء الفلتر";
+      });
+    }
+    function bindRange(id, key) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", function () { FILTER[key] = el.value; applyFilters(); });
+    }
+    bindRange("y-min", "yMin");
+    bindRange("y-max", "yMax");
+    bindRange("p-min", "pMin");
+    bindRange("p-max", "pMax");
+    var tr = document.getElementById("trans");
+    if (tr) tr.addEventListener("change", function () { FILTER.trans = tr.value; applyFilters(); });
+    var sort = document.getElementById("sort");
+    if (sort) sort.addEventListener("change", function () { FILTER.sort = sort.value; applyFilters(); });
+  }
+
+  function renderHome() {
+    var grid = document.getElementById("cars-grid");
+    if (!grid) return;
+    initFilterBounds();
+    bindFilters();
+    applyFilters();
     renderContact();
   }
 
@@ -422,6 +594,8 @@
             fuel: c.fuel,
             color: c.color,
             status: c.status || "متاحة",
+            brand: c.brand || "",
+            condition: c.condition || "used",
             photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
             docs: c.docs || [],
             inspection: c.inspection || { summary: "", date: "", items: [] },

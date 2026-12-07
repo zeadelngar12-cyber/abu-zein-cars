@@ -7,8 +7,8 @@
   <meta name="description" content="معرض أبو زين للعربيات: عربيات مستعملة مع تقرير فحص وتوثيق كامل، وتقييم شخصي لكل عربية، وأسعار واضحة." />
   <meta name="theme-color" content="#10243c" />
   <link rel="icon" href="assets/logo.svg" />
-  <link rel="stylesheet" href="assets/style.css?v=20261207d" />
-  <link rel="stylesheet" href="assets/3d.css?v=20261207d" />
+  <link rel="stylesheet" href="assets/style.css?v=20261207f" />
+  <link rel="stylesheet" href="assets/3d.css?v=20261207f" />
 </head>
 <body>
   <p class="demo-note">نسخة أولى للمعاينة — الصور والأسعار وبيانات العربيات كلها أمثلة مؤقتة</p>
@@ -50,6 +50,38 @@
           <h2>العربيات المتاحة</h2>
           <p class="section__sub" id="cars-count"></p>
         </div>
+        <div class="filters">
+          <div class="filters__search">
+            <input id="q" type="search" inputmode="search" autocomplete="off"
+                   placeholder="دوّر بالماركة أو الموديل أو السنة…" aria-label="بحث في العربيات" />
+          </div>
+          <div class="chips-row chips-row--cond" id="cond-chips" role="group" aria-label="حالة العربية"></div>
+          <div class="chips-row" id="brand-chips" role="group" aria-label="فلتر الماركة"></div>
+          <div class="filters__bar">
+            <button type="button" class="btn btn--line btn--sm" id="more-filters" aria-expanded="false" aria-controls="filter-panel">فلتر متقدم</button>
+            <label class="filters__sort">
+              <span>ترتيب</span>
+              <select id="sort">
+                <option value="new">الأحدث</option>
+                <option value="cheap">الأرخص</option>
+                <option value="expensive">الأغلى</option>
+                <option value="old">الأقدم</option>
+              </select>
+            </label>
+          </div>
+          <div class="filters__panel" id="filter-panel" hidden>
+            <div class="filters__grid">
+              <label class="field"><span>من سنة</span><input id="y-min" type="number" inputmode="numeric" placeholder="2010" /></label>
+              <label class="field"><span>لسنة</span><input id="y-max" type="number" inputmode="numeric" placeholder="2025" /></label>
+              <label class="field"><span>أقل سعر</span><input id="p-min" type="number" inputmode="numeric" placeholder="300000" /></label>
+              <label class="field"><span>أعلى سعر</span><input id="p-max" type="number" inputmode="numeric" placeholder="900000" /></label>
+              <label class="field field--wide"><span>الفتيس</span>
+                <select id="trans"><option value="">الكل</option><option value="أوتوماتيك">أوتوماتيك</option><option value="مانيوال">مانيوال</option></select>
+              </label>
+            </div>
+            <p class="filters__hint" id="price-hint"></p>
+          </div>
+        </div>
         <div class="cars-grid" id="cars-grid"></div>
       </div>
     </section>
@@ -78,7 +110,7 @@
 
   <script src="assets/config.js"></script>
   <script src="data/cars.js"></script>
-  <script src="assets/app.js?v=20261207d"></script>
-  <script src="assets/3d.js?v=20261207d"></script>
+  <script src="assets/app.js?v=20261207f"></script>
+  <script src="assets/3d.js?v=20261207f"></script>
 </body>
 </html>

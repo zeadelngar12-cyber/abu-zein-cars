@@ -174,6 +174,8 @@
       '<div class="editor-card">' +
         '<h3 class="admin-h2">' + (car ? "تعديل: " + esc(c.name) : "عربية جديدة") + "</h3>" +
         '<div class="editor-grid" style="margin-top:12px">' +
+          field("الماركة", '<input id="f-brand" value="' + esc(c.brand || "") + '" placeholder="مثال: تويوتا" list="brand-list" />') +
+          '<datalist id="brand-list"></datalist>' +
           field("اسم العربية", '<input id="f-name" value="' + esc(c.name) + '" placeholder="مثال: تويوتا كورولا" />') +
           field("السنة", '<input id="f-year" type="number" value="' + esc(c.year || "") + '" />') +
           field("السعر (جنيه)", '<input id="f-price" type="number" value="' + esc(c.price || "") + '" />') +
@@ -181,6 +183,7 @@
           field("الفتيس", '<input id="f-transmission" value="' + esc(c.transmission || "") + '" />') +
           field("الوقود", '<input id="f-fuel" value="' + esc(c.fuel || "") + '" />') +
           field("اللون", '<input id="f-color" value="' + esc(c.color || "") + '" />') +
+          field("العربية جديدة ولا مستعملة", '<select id="f-condition"><option value="used"' + ((c.condition || "used") === "used" ? " selected" : "") + '>مستعملة</option><option value="new"' + (c.condition === "new" ? " selected" : "") + '>جديدة</option></select>') +
           field("الحالة", '<input id="f-status" value="' + esc(c.status || "متاحة") + '" />') +
         "</div>" +
 
@@ -343,7 +346,10 @@
       };
     }).filter(function (b) { return b.label; });
 
+    if (!($("#f-brand").value || "").trim()) { toast("اكتب ماركة العربية الأول (مثال: تويوتا) — الفلتر بيعتمد عليها.", 5000); return; }
     var payload = {
+      brand: ($("#f-brand").value || "").trim() || null,
+      condition: ($("#f-condition").value || "used"),
       name: name,
       year: Number($("#f-year").value) || null,
       price: Number($("#f-price").value) || 0,

@@ -227,3 +227,44 @@ body.has-sticky-cta{padding-bottom:88px}
 .socials a[data-brand="twitter"]{color:#dfe7ef}
 .socials a[data-brand="tiktok"]{color:#d9f2f7}
 .socials a[data-brand="youtube"]{color:#f27a7a}
+
+/* ===== الفلتر والبحث ===== */
+.filters{margin:0 0 18px}
+.filters__search input{
+  width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+  font:inherit;font-size:15px;background:#fff;
+  box-shadow:0 6px 16px rgba(16,36,60,.06),inset 0 1px 0 rgba(255,255,255,.8);
+}
+.filters__search input:focus{outline:2px solid #c9a227;outline-offset:1px}
+.chips-row{
+  display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;margin:0 -2px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.chips-row::-webkit-scrollbar{display:none}
+.chip-btn{
+  flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:#33465c;cursor:pointer;
+  white-space:nowrap;box-shadow:0 3px 8px rgba(16,36,60,.06);
+}
+.chip-btn.is-active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 8px 18px rgba(16,36,60,.22)}
+.filters__bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.filters__sort{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.filters__sort select{
+  font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;color:#1b3a5c;
+}
+.filters__panel{
+  margin-top:12px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);
+  box-shadow:0 10px 24px rgba(16,36,60,.08);
+}
+.filters__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters__grid .field input,.filters__grid .field select{
+  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:14px;background:#fbfcfe;
+}
+@media (min-width:640px){.filters__grid{grid-template-columns:repeat(5,1fr)}}
+.empty .btn{margin-top:10px}
+
+.chips-row--cond{padding-top:6px;padding-bottom:2px}
+.chips-row--cond .chip-btn{font-size:13px;padding:8px 14px}
+
+.filters__hint{margin:10px 0 0;font-size:12.5px;color:var(--muted);font-weight:600}
