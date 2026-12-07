@@ -26,6 +26,7 @@ create table if not exists public.cars (
   status text default 'متاحة',
   photos text[] default '{}',
   docs text[] default '{}',
+  docs_public boolean default false,  -- صور الأوراق مش بتظهر للزوار غير لما دي تبقى true
   inspection jsonb default '{"summary":"","date":"","items":[]}'::jsonb,
   rating jsonb default '{"overall":0,"verdict":"","breakdown":[]}'::jsonb,
   is_hidden boolean default false,

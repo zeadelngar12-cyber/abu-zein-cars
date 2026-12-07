@@ -100,7 +100,9 @@
               (c.is_hidden ? '<span class="tag-hidden">مخفية</span>' : "") + "</div>" +
             '<div class="car-row__meta">' + money(c.price) + " ج.م · " + money(c.mileage) + " كم · " +
               esc(c.transmission || "") + " · صور: " + ((c.photos || []).length) +
-              ((c.docs || []).length ? " · مستندات: " + c.docs.length : "") + "</div>" +
+              ((c.docs || []).length
+                ? " · مستندات: " + c.docs.length + (c.docs_public ? " (ظاهرة للزوار)" : " (مخفية عن الزوار)")
+                : "") + "</div>" +
             '<div class="car-row__actions">' +
               '<button class="mini mini--gold" data-edit="' + c.id + '">تعديل</button>' +
               '<button class="mini" data-hide="' + c.id + '">' + (c.is_hidden ? "إظهار" : "إخفاء") + "</button>" +
@@ -201,9 +203,12 @@
         "</div>" +
 
         '<div class="editor-section"><h3>مستندات وتوثيق (اختياري)</h3>' +
-          '<p class="hint">لو فيه ورق أو توثيق للعربية، ارفع صورته هنا. هيظهر في صفحة العربية.</p>' +
+          '<p class="hint">لو فيه ورق أو توثيق للعربية، ارفع صورته هنا. المستندات مش بتظهر للزوار غير لما تعلّم على الخيار اللي تحت.</p>' +
           '<div class="thumbs" id="doc-thumbs"></div>' +
           '<label class="file-btn">+ أضف مستندات<input type="file" id="doc-input" accept="image/*" multiple /></label>' +
+          '<label class="switch-row"><input type="checkbox" id="f-docs-public" />' +
+            "<span>إظهار صور المستندات للزوار في صفحة العربية</span></label>" +
+          '<p class="hint hint--warn">قبل ما ترفع أي ورقة: غطّي أو امسح أي حاجة خاصة (رقم اللوحة، رقم الشاسيه، اسم أو رقم المالك، التوقيع). أي حاجة باينة في الصورة هتبقى مرئية لأي حد لو الخيار ده اتفعّل.</p>' +
         "</div>" +
 
         '<div class="editor-section"><h3>تقرير الفحص</h3>' +
@@ -270,6 +275,8 @@
 
     state.draftPhotos = (c.photos || []).slice();
     state.draftDocs = (c.docs || []).slice();
+    var docsPub = $("#f-docs-public");
+    if (docsPub) docsPub.checked = c.docs_public === true;
     state.draftVideos = (c.videos || []).slice();
     state.draftPrimary = c.primary_video || "";
     renderCarVideos();
@@ -448,6 +455,7 @@
       status: $("#f-status").value.trim() || "متاحة",
       photos: state.draftPhotos || [],
       docs: state.draftDocs || [],
+      docs_public: !!($("#f-docs-public") && $("#f-docs-public").checked),
       videos: state.draftVideos || [],
       primary_video: state.draftPrimary || null,
       inspection: {

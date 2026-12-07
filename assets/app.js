@@ -5,6 +5,22 @@
 (function () {
   "use strict";
 
+  /* ---------- بيانات الأمثلة (وضع الديمو) ----------
+     data/cars.js فيه عربيات أمثلة. بناخد نسخة منه وبنفضّي القايمة الأصلية فورًا،
+     فمفيش أي طريقة تظهر بيها الأمثلة غير لو الصفحة اتفتحت بوضع الديمو
+     (?demo=1 في اللينك، أو AZ_CONFIG.demo = true). لو الداتا الحقيقية وقعت
+     بنقول للزائر إن العربيات مش ظاهرة دلوقتي — مش بنحط الأمثلة مكانها. */
+  var SAMPLE_CARS = (typeof CARS !== "undefined" && Array.isArray(CARS)) ? CARS.slice() : [];
+  if (typeof CARS !== "undefined" && Array.isArray(CARS)) CARS.length = 0;
+
+  var DEMO = (function () {
+    try {
+      if (new URLSearchParams(window.location.search).get("demo") === "1") return true;
+    } catch (e) {}
+    return !!(window.AZ_CONFIG && window.AZ_CONFIG.demo === true);
+  })();
+  var LIVE_FAILED = false;
+
   /* ---------- أيقونات التواصل (SVG مضمّن، مفيش تحميل إضافي) ---------- */
   var SOCIAL_ICONS = {
     whatsapp:
@@ -375,10 +391,18 @@
         : CARS.length + " عربية متاحة دلوقتي — دوس على أي عربية تشوف تقرير فحصها وتقييمها.";
     }
 
+    var filtersBox = document.getElementById("filters-box");
     if (!CARS.length) {
-      grid.innerHTML = '<p class="empty">مفيش عربيات معروضة حاليًا. كلّمنا على واتساب تعرف المتاح.</p>';
+      if (filtersBox) filtersBox.hidden = !!LIVE_FAILED;
+      if (LIVE_FAILED) {
+        if (count) count.textContent = "";
+        grid.innerHTML = loadErrorHtml();
+      } else {
+        grid.innerHTML = '<p class="empty">مفيش عربيات معروضة حاليًا. كلّمنا على واتساب تعرف المتاح.</p>';
+      }
       return;
     }
+    if (filtersBox) filtersBox.hidden = false;
     if (!list.length) {
       grid.innerHTML = '<div class="empty"><p>مفيش عربية مطابقة للفلتر ده.</p>' +
         '<button type="button" class="btn btn--dark btn--sm" id="clear-filter">امسح الفلتر</button></div>';
@@ -524,8 +548,9 @@
     var car = id ? byId(id) : null;
 
     if (!car) {
-      body.innerHTML =
-        '<p class="empty">مفيش عربية بالرقم ده. <a href="index.html" style="color:#10243c;font-weight:700">ارجع لكل العربيات</a></p>';
+      body.innerHTML = LIVE_FAILED
+        ? loadErrorHtml("مش قادرين نحمّل بيانات العربية دلوقتي.")
+        : '<p class="empty">مفيش عربية بالرقم ده. <a href="index.html" style="color:#10243c;font-weight:700">ارجع لكل العربيات</a></p>';
       return;
     }
 
@@ -624,10 +649,10 @@
         '<p class="panel__note">' + esc(car.inspection.summary) + " — آخر فحص: " + esc(car.inspection.date) + "</p>" +
         '<div style="margin-top:8px">' + checks + "</div>" +
       "</section>" +
-      (car.docs && car.docs.length
+      (car.docsPublic && car.docs && car.docs.length
         ? '<section class="panel">' +
             '<h2 class="panel__title">مستندات وتوثيق</h2>' +
-            '<p class="panel__note">صور الأوراق والتوثيق الخاص بالعربية (لو موجودة).</p>' +
+            '<p class="panel__note">صور الأوراق والتوثيق الخاص بالعربية، معروضة بموافقة صاحب المعرض.</p>' +
             '<div class="docs-grid">' +
             car.docs.map(function (d) {
               return '<a class="doc-thumb" href="' + esc(d) + '" target="_blank" rel="noopener">' +
@@ -697,20 +722,67 @@
     return v;
   }
 
+  // الأعمدة اللي الصفحة العامة بتقراها. docs مش منها: صور الأوراق مش بتوصل
+  // للمتصفح غير لو صاحب المعرض فعّل عرضها للعربية دي.
+  var PUBLIC_CAR_COLS = [
+    "id", "name", "year", "price", "mileage", "transmission", "fuel", "color",
+    "status", "brand", "condition", "photos", "videos", "primary_video",
+    "inspection", "rating", "docs_public"
+  ].join(",");
+
+  function mapCar(c) {
+    return {
+      id: c.id,
+      name: c.name,
+      year: c.year,
+      price: c.price,
+      mileage: c.mileage,
+      transmission: c.transmission,
+      fuel: c.fuel,
+      color: c.color,
+      status: c.status || "متاحة",
+      brand: c.brand || "",
+      condition: c.condition || "used",
+      photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
+      docs: [],
+      docsPublic: c.docs_public === true,
+      videos: c.videos || [],
+      primaryVideo: c.primary_video || "",
+      inspection: c.inspection || { summary: "", date: "", items: [] },
+      rating: c.rating || { overall: 0, verdict: "", breakdown: [] }
+    };
+  }
+
+  // صور الأوراق بتتجاب لوحدها، وبس للعربية اللي صاحب المعرض وافق يعرضها
+  async function loadApprovedDocs(car) {
+    if (!car || !car.docsPublic || !SB || !window.fetch) return;
+    try {
+      var r = await fetch(
+        SB.supabaseUrl + "/rest/v1/cars?select=docs&id=eq." + encodeURIComponent(car.id),
+        { headers: sbHeaders() }
+      );
+      if (!r.ok) return;
+      var rows = await r.json();
+      if (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].docs)) car.docs = rows[0].docs;
+    } catch (e) {}
+  }
+
+  // بيرجع true لو الداتا الحقيقية وصلت. أي فشل بيرجع false والقايمة بتفضل فاضية.
   async function loadData() {
-    if (!SB || !window.fetch) return;
+    if (!SB || !window.fetch) return false;
     try {
       var shopRes = await fetch(SB.supabaseUrl + "/rest/v1/shop?select=*&id=eq.1", { headers: sbHeaders() });
       var carsRes = await fetch(
-        SB.supabaseUrl + "/rest/v1/cars?select=*&is_hidden=eq.false&order=sort_order.asc",
+        SB.supabaseUrl + "/rest/v1/cars?select=" + PUBLIC_CAR_COLS + "&is_hidden=eq.false&order=sort_order.asc",
         { headers: sbHeaders() }
       );
-      if (!shopRes.ok || !carsRes.ok) return;
+      if (!shopRes.ok || !carsRes.ok) return false;
 
       var shops = await shopRes.json();
       var cars = await carsRes.json();
+      if (!Array.isArray(cars)) return false;
 
-      if (shops && shops.length) {
+      if (Array.isArray(shops) && shops.length) {
         var s = shops[0];
         SHOP = {
           name: s.name || SHOP.name,
@@ -738,38 +810,59 @@
         };
       }
 
-      if (Array.isArray(cars) && cars.length) {
-        CARS = cars.map(function (c) {
-          return {
-            id: c.id,
-            name: c.name,
-            year: c.year,
-            price: c.price,
-            mileage: c.mileage,
-            transmission: c.transmission,
-            fuel: c.fuel,
-            color: c.color,
-            status: c.status || "متاحة",
-            brand: c.brand || "",
-            condition: c.condition || "used",
-            photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
-            docs: c.docs || [],
-            videos: c.videos || [],
-            primaryVideo: c.primary_video || "",
-            inspection: c.inspection || { summary: "", date: "", items: [] },
-            rating: c.rating || { overall: 0, verdict: "", breakdown: [] }
-          };
-        });
-      }
+      // بنستبدل القايمة بالكامل، حتى لو الداتا رجعت فاضية
+      CARS.length = 0;
+      cars.forEach(function (c) { CARS.push(mapCar(c)); });
+      return true;
     } catch (e) {
-      /* لو الاتصال وقع، الموقع بيفضل شغال ببيانات data/cars.js */
+      return false;
     }
   }
 
   /* ---------- تشغيل ---------- */
+  function showDemoBanner() {
+    var b = document.getElementById("demo-banner");
+    if (!b) return;
+    b.hidden = false;
+    document.body.classList.add("is-demo");
+  }
+
+  // رسالة الفشل: مفيش عربيات أمثلة مكان الحقيقية
+  function loadErrorHtml(title) {
+    return (
+      '<div class="empty empty--error" role="alert">' +
+        '<p class="empty__title">' + esc(title || "مش قادرين نحمّل بيانات العربيات دلوقتي.") + "</p>" +
+        "<p>يمكن النت قطع، أو الموقع بيحدّث البيانات. جرّب تحدّث الصفحة بعد شوية، أو كلّمنا على واتساب ونقولك المتاح.</p>" +
+        '<div class="empty__actions">' +
+          '<a class="btn btn--wa" target="_blank" rel="noopener" href="' +
+            waLink("السلام عليكم، عايز أعرف العربيات المتاحة عندكم دلوقتي") +
+            '">كلّمنا على واتساب</a>' +
+          '<a class="btn btn--dark" href="tel:' + esc(SHOP.phone) + '">اتصل بالمعرض</a>' +
+          '<button type="button" class="btn btn--line" onclick="location.reload()">حدّث الصفحة</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
   async function boot() {
-    await loadData();
+    if (DEMO) {
+      SAMPLE_CARS.forEach(function (c) {
+        c.docsPublic = true; // في الديمو بنوريهم عادي، هم أمثلة
+        CARS.push(c);
+      });
+      showDemoBanner();
+    } else {
+      var ok = await loadData();
+      LIVE_FAILED = !ok;
+    }
+
     fillShopBasics();
+
+    var id = "";
+    try { id = new URLSearchParams(window.location.search).get("id") || ""; } catch (e) {}
+    var car = id ? byId(id) : null;
+    if (car && car.docsPublic && !DEMO) await loadApprovedDocs(car);
+
     renderHome();
     renderDetail();
     document.dispatchEvent(new Event("az:ready"));

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اختبار حالة الفشل | أبو زين للعربيات | معرض عربيات مستعملة موثّقة</title>
+  <meta name="description" content="معرض أبو زين للعربيات: عربيات مستعملة مع تقرير فحص وتوثيق كامل، وتقييم شخصي لكل عربية، وأسعار واضحة." />
+  <meta name="theme-color" content="#10243c" />
+  <link rel="icon" href="assets/logo.svg" />
+  <link rel="stylesheet" href="assets/style.css?v=20261207p" />
+  <link rel="stylesheet" href="assets/3d.css?v=20261207p" />
+</head>
+<body>
+  <div class="demo-banner" id="demo-banner" hidden role="status">
+    <span class="demo-banner__tag">نسخة تجريبية</span>
+    <span>العربيات والأسعار والصور اللي في الصفحة دي أمثلة للتوضيح، مش مخزون حقيقي للبيع.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="أبو زين للعربيات — الصفحة الرئيسية">
+        <img class="brand__logo" src="assets/logo.svg" alt="" width="46" height="46" hidden />
+        <span class="wordmark">
+          <span class="wordmark__main" data-shop-name-main>أبو زين</span>
+          <span class="wordmark__sub" data-shop-name-sub>للعربيات</span>
+        </span>
+      </a>
+      <a class="btn btn--gold btn--sm" data-shop-call href="tel:">اتصل بينا</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__media" id="hero-media" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1>عربيات <span class="hero__accent">مفحوصة وموثّقة</span><br />وتقييم صريح لكل عربية</h1>
+        <p class="hero__lead" data-shop-intro></p>
+        <div class="chips">
+          <span class="chip">تقرير فحص كامل</span>
+          <span class="chip">توثيق وأوراق مراجعة</span>
+          <span class="chip">تقييم شخصي من صاحب المعرض</span>
+          <span class="chip">معاينة في المعرض</span>
+        </div>
+        <div class="hero__actions">
+          <a class="btn btn--wa" data-shop-wa>كلّمنا على واتساب</a>
+          <a class="btn btn--ghost" href="#cars">شوف العربيات</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cars">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>العربيات المتاحة</h2>
+          <p class="section__sub" id="cars-count"></p>
+        </div>
+        <div class="filters" id="filters-box">
+          <div class="filters__search">
+            <input id="q" type="search" inputmode="search" autocomplete="off"
+                   placeholder="دوّر بالماركة أو الموديل أو السنة…" aria-label="بحث في العربيات" />
+          </div>
+          <div class="chips-row chips-row--cond" id="cond-chips" role="group" aria-label="حالة العربية"></div>
+          <div class="chips-row" id="brand-chips" role="group" aria-label="فلتر الماركة"></div>
+          <div class="filters__bar">
+            <button type="button" class="btn btn--line btn--sm" id="more-filters" aria-expanded="false" aria-controls="filter-panel">فلتر متقدم</button>
+            <label class="filters__sort">
+              <span>ترتيب</span>
+              <select id="sort">
+                <option value="new">الأحدث</option>
+                <option value="cheap">الأرخص</option>
+                <option value="expensive">الأغلى</option>
+                <option value="old">الأقدم</option>
+              </select>
+            </label>
+          </div>
+          <div class="filters__panel" id="filter-panel" hidden>
+            <div class="filters__grid">
+              <label class="field"><span>من سنة</span><input id="y-min" type="number" inputmode="numeric" placeholder="2010" /></label>
+              <label class="field"><span>لسنة</span><input id="y-max" type="number" inputmode="numeric" placeholder="2025" /></label>
+              <label class="field"><span>أقل سعر</span><input id="p-min" type="number" inputmode="numeric" placeholder="300000" /></label>
+              <label class="field"><span>أعلى سعر</span><input id="p-max" type="number" inputmode="numeric" placeholder="900000" /></label>
+              <label class="field field--wide"><span>الفتيس</span>
+                <select id="trans"><option value="">الكل</option><option value="أوتوماتيك">أوتوماتيك</option><option value="مانيوال">مانيوال</option></select>
+              </label>
+            </div>
+            <p class="filters__hint" id="price-hint"></p>
+          </div>
+        </div>
+        <div class="cars-grid" id="cars-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--contact" id="contact">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>تعالى شوف العربية بنفسك</h2>
+          <p class="section__sub">المعرض مفتوح، والعربيات كلها معروضة. كلّمنا الأول تحجز معاينة.</p>
+        </div>
+        <div class="contact-card" id="contact-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="site-footer__brand"><span class="wordmark wordmark--sm">
+          <span class="wordmark__main" data-shop-name-main>أبو زين</span>
+          <span class="wordmark__sub" data-shop-name-sub>للعربيات</span>
+        </span></p>
+      <p class="site-footer__small">الأسعار والمواصفات بتتحدّث من المعرض. لو حابب تتأكد من أي تفصيلة، كلّمنا على واتساب.</p>
+      <div class="socials" id="socials" hidden></div>
+    </div>
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script>window.AZ_CONFIG = { supabaseUrl: "https://offline.invalid", supabaseKey: "offline-test" };</script>
+  <script src="data/cars.js"></script>
+  <script src="assets/app.js?v=20261207p"></script>
+  <script src="assets/3d.js?v=20261207p"></script>
+</body>
+</html>
