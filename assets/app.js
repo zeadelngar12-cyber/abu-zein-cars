@@ -757,9 +757,10 @@
   async function loadApprovedDocs(car) {
     if (!car || !car.docsPublic || !SB || !window.fetch) return;
     try {
-      var r = await fetch(
+      var r = await fetchT(
         SB.supabaseUrl + "/rest/v1/cars?select=docs&id=eq." + encodeURIComponent(car.id),
-        { headers: sbHeaders() }
+        { headers: sbHeaders() },
+        8000
       );
       if (!r.ok) return;
       var rows = await r.json();
@@ -767,14 +768,29 @@
     } catch (e) {}
   }
 
+  // طلب النت بياخد وقت محدود. لو السيرفر علّق، بنعتبره فشل مش نستنى للأبد.
+  function fetchT(url, opts, ms) {
+    if (!window.AbortController) return fetch(url, opts);
+    var ac = new AbortController();
+    var t = setTimeout(function () { ac.abort(); }, ms || 10000);
+    var o = {};
+    for (var k in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.signal = ac.signal;
+    return fetch(url, o).then(
+      function (r) { clearTimeout(t); return r; },
+      function (e) { clearTimeout(t); throw e; }
+    );
+  }
+
   // بيرجع true لو الداتا الحقيقية وصلت. أي فشل بيرجع false والقايمة بتفضل فاضية.
   async function loadData() {
     if (!SB || !window.fetch) return false;
     try {
-      var shopRes = await fetch(SB.supabaseUrl + "/rest/v1/shop?select=*&id=eq.1", { headers: sbHeaders() });
-      var carsRes = await fetch(
+      var shopRes = await fetchT(SB.supabaseUrl + "/rest/v1/shop?select=*&id=eq.1", { headers: sbHeaders() }, 10000);
+      var carsRes = await fetchT(
         SB.supabaseUrl + "/rest/v1/cars?select=" + PUBLIC_CAR_COLS + "&is_hidden=eq.false&order=sort_order.asc",
-        { headers: sbHeaders() }
+        { headers: sbHeaders() },
+        10000
       );
       if (!shopRes.ok || !carsRes.ok) return false;
 
