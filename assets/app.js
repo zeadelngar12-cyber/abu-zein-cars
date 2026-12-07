@@ -158,6 +158,9 @@
     function fallback() {
       clearTimeout(timer);
       hero.classList.remove("hero--video");
+      document.body.classList.remove("has-hero-video");
+      var hd = document.querySelector(".site-header");
+      if (hd) hd.classList.remove("is-solid");
       if (v.parentNode) v.parentNode.removeChild(v);
       setHeroStill(poster);
     }
@@ -170,6 +173,9 @@
     box.appendChild(v);
     hero.classList.add("hero--video");
     setHeroStill(poster);
+    document.body.classList.add("has-hero-video");
+    syncHeaderHeight();
+    bindHeaderScroll(hero);
 
     var p = v.play();
     if (p && p.catch) p.catch(function () {});
@@ -179,6 +185,31 @@
         if (v.paused) { var q = v.play(); if (q && q.catch) q.catch(function () {}); }
       }, { once: true, passive: true });
     });
+  }
+
+  // الهيدر فوق الفيديو: شفاف والاسم عايم عليه، وبيرجع أزرق سادة بعد ما نسكرول بعد الهيرو
+  function syncHeaderHeight() {
+    var hdr = document.querySelector(".site-header");
+    if (!hdr) return;
+    document.documentElement.style.setProperty("--hdr-h", (hdr.offsetHeight || 66) + "px");
+  }
+
+  function bindHeaderScroll(hero) {
+    var hdr = document.querySelector(".site-header");
+    if (!hdr) return;
+    var ticking = false;
+    function update() {
+      var h = hdr.offsetHeight || 66;
+      hdr.classList.toggle("is-solid", hero.getBoundingClientRect().bottom <= h);
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener("resize", syncHeaderHeight);
+    update();
   }
 
   function fillShopBasics() {

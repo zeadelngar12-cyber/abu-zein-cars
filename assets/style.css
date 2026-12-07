@@ -110,6 +110,19 @@ p{margin:0}
 .hero__video{width:100%;height:100%;object-fit:cover;display:block;background:#0d1c2e}
 .hero--video .hero__scene{display:none}
 
+/* الهيدر عايم فوق فيديو الهيرو: شفاف والاسم فوق الفيديو، وبيرجع أزرق سادة بعد الهيرو */
+body.has-hero-video .site-header{
+  background:linear-gradient(180deg,rgba(16,36,60,.8) 0%,rgba(16,36,60,.45) 58%,rgba(16,36,60,.04) 100%);
+  box-shadow:none;transition:background .3s ease,box-shadow .3s ease;
+}
+body.has-hero-video .site-header.is-solid{
+  background:var(--navy);box-shadow:0 2px 14px rgba(16,36,60,.18);
+}
+body.has-hero-video .hero{
+  margin-top:calc(-1 * var(--hdr-h,66px));
+  padding-top:calc(var(--hdr-h,66px) + 30px);
+}
+
 /* أقسام */
 .section{padding:30px 0}
 .section__head{margin-bottom:16px}
