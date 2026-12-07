@@ -575,6 +575,19 @@
         '<div class="detail__price">' + money(car.price) + "</div>" +
       "</div>" +
 
+      (car.videos && car.videos.length
+        ? '<section class="panel">' +
+            '<h2 class="panel__title">فيديو العربية</h2>' +
+            '<p class="panel__note">شوف العربية نفسها، مش صور بس.</p>' +
+            '<div class="videos">' +
+            car.videos.map(function (src, i) {
+              return '<video class="car-video" controls playsinline preload="metadata" poster="' +
+                esc(car.photos[0] || "") + '" src="' + esc(src) + '" aria-label="فيديو ' + (i + 1) + ' للعربية"></video>';
+            }).join("") +
+            "</div>" +
+          "</section>"
+        : "") +
+
       '<section class="panel">' +
         '<h2 class="panel__title">بيانات العربية</h2>' +
         '<div class="specs">' +
@@ -714,6 +727,7 @@
             condition: c.condition || "used",
             photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
             docs: c.docs || [],
+            videos: c.videos || [],
             inspection: c.inspection || { summary: "", date: "", items: [] },
             rating: c.rating || { overall: 0, verdict: "", breakdown: [] }
           };

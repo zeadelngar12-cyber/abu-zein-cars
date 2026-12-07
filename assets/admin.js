@@ -193,6 +193,12 @@
           '<label class="file-btn">+ أضف صور<input type="file" id="photo-input" accept="image/*" multiple /></label>' +
         "</div>" +
 
+        '<div class="editor-section"><h3>فيديوهات العربية (اختياري)</h3>' +
+          '<p class="hint">ارفع فيديو أو اتنين للعربية، بيظهروا في صفحة العربية جنب الصور. الأحسن من 10 لـ 20 ثانية، بدون صوت، وحجمه 5 ميجا أو أقل (أقصى حجم 10 ميجا).</p>' +
+          '<div class="thumbs" id="car-video-thumbs"></div>' +
+          '<label class="file-btn">+ أضف فيديو<input type="file" id="car-video-input" accept="video/mp4,video/webm,video/quicktime" /></label>' +
+        "</div>" +
+
         '<div class="editor-section"><h3>مستندات وتوثيق (اختياري)</h3>' +
           '<p class="hint">لو فيه ورق أو توثيق للعربية، ارفع صورته هنا. هيظهر في صفحة العربية.</p>' +
           '<div class="thumbs" id="doc-thumbs"></div>' +
@@ -263,11 +269,65 @@
 
     state.draftPhotos = (c.photos || []).slice();
     state.draftDocs = (c.docs || []).slice();
+    state.draftVideos = (c.videos || []).slice();
+    renderCarVideos();
+    addCarVideo();
     $("#car-editor").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function field(label, inputHtml) {
     return '<label class="field"><span>' + esc(label) + "</span>" + inputHtml + "</label>";
+  }
+
+  var MAX_CAR_VIDEOS = 2;
+
+  function renderCarVideos() {
+    var box = $("#car-video-thumbs");
+    if (!box) return;
+    var poster = (state.draftPhotos && state.draftPhotos[0]) || "";
+    if (!state.draftVideos.length) {
+      box.innerHTML = '<p class="hint">لسه مفيش فيديو للعربية دي.</p>';
+      return;
+    }
+    box.innerHTML = state.draftVideos.map(function (u, i) {
+      return '<div class="thumb thumb--video"><video src="' + esc(u) + '" muted loop playsinline preload="metadata"' +
+        (poster ? ' poster="' + esc(poster) + '"' : "") + '></video><button data-rm-video="' + i + '">×</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-rm-video]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.draftVideos.splice(Number(b.getAttribute("data-rm-video")), 1);
+        renderCarVideos();
+      });
+    });
+  }
+
+  function addCarVideo() {
+    var input = $("#car-video-input");
+    if (!input) return;
+    input.addEventListener("change", async function (ev) {
+      var f = ev.target.files[0];
+      if (!f) return;
+      if (state.draftVideos.length >= MAX_CAR_VIDEOS) {
+        toast("أقصى حاجة فيديوهين للعربية. امسح واحد الأول لو عايز تبدله.", 6000);
+        ev.target.value = "";
+        return;
+      }
+      var mb = f.size / (1024 * 1024);
+      if (mb > MAX_VIDEO_MB) {
+        toast("الفيديو كبير (" + mb.toFixed(1) + " ميجا). أقصى حجم 10 ميجا — اضغط الفيديو الأول وارفع تاني.", 7000);
+        ev.target.value = "";
+        return;
+      }
+      if (mb > WARN_VIDEO_MB) toast("الفيديو " + mb.toFixed(1) + " ميجا، شغال بس الأحسن تحت 5 ميجا.", 6000);
+      toast("بيرفع الفيديو... ممكن ياخد شوية", 9000);
+      try {
+        var url = await upload(f, "cars");
+        state.draftVideos.push(url);
+        renderCarVideos();
+        toast("الفيديو اترفع ✓ دوس \"حفظ العربية\" عشان يتثبت");
+      } catch (e) { toast("مشكلة في رفع الفيديو: " + e.message, 6000); }
+      ev.target.value = "";
+    });
   }
 
   function renderPhotos(list) {
@@ -360,6 +420,7 @@
       status: $("#f-status").value.trim() || "متاحة",
       photos: state.draftPhotos || [],
       docs: state.draftDocs || [],
+      videos: state.draftVideos || [],
       inspection: {
         summary: $("#f-insp-summary").value.trim(),
         date: $("#f-insp-date").value.trim(),
