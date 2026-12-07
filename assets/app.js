@@ -561,9 +561,17 @@
       );
     }).join("");
 
+    // الميديا الأساسية فوق: فيديو لو صاحب المعرض اختاره، وإلا الصورة الأولى زي العادة
+    var useVideo = !!(car.primaryVideo && heroVideoAllowed());
+    var mainMedia = useVideo
+      ? '<video class="gallery__video" id="gallery-main" autoplay muted loop playsinline preload="metadata"' +
+          ' poster="' + esc(car.photos[0] || "") + '" src="' + esc(car.primaryVideo) +
+          '" aria-label="فيديو ' + esc(car.name) + '"></video>'
+      : '<img id="gallery-main" src="' + esc(car.photos[0]) + '" alt="' + esc(car.name + " " + car.year) + '" />';
+
     body.innerHTML =
       '<div class="gallery">' +
-        '<div class="gallery__main"><img id="gallery-main" src="' + esc(car.photos[0]) + '" alt="' + esc(car.name + " " + car.year) + '" /></div>' +
+        '<div class="gallery__main">' + mainMedia + "</div>" +
         (car.photos.length > 1 ? '<div class="gallery__thumbs">' + thumbs + "</div>" : "") +
       "</div>" +
 
@@ -629,11 +637,22 @@
           "</section>"
         : "");
 
+    // لو الفيديو الأساسي مش عارف يشتغل، بنرجع للصورة على طول
+    var gv = body.querySelector(".gallery__video");
+    if (gv) {
+      gv.addEventListener("error", function () { showPhoto(gv, car.photos[0], car); });
+      var gp = gv.play();
+      if (gp && gp.catch) gp.catch(function () {});
+    }
+
     // معرض الصور: الضغط على صورة صغيرة يغيّر الصورة الكبيرة
     body.querySelectorAll(".gallery__thumb").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var main = document.getElementById("gallery-main");
-        if (main) main.src = btn.getAttribute("data-photo");
+        if (!main) return;
+        var src = btn.getAttribute("data-photo");
+        if (main.tagName === "VIDEO") showPhoto(main, src, car);
+        else main.src = src;
         body.querySelectorAll(".gallery__thumb").forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
@@ -648,6 +667,14 @@
         '<a class="btn btn--wa" target="_blank" rel="noopener" href="' + waLink(carWaMessage(car)) + '">كلمني عن العربية دي</a>' +
         '<a class="btn btn--dark" href="tel:' + esc(SHOP.phone) + '">اتصل</a>';
     }
+  }
+
+  function showPhoto(node, src, car) {
+    var img = document.createElement("img");
+    img.id = "gallery-main";
+    img.src = src;
+    img.alt = car.name + " " + car.year;
+    if (node.parentNode) node.parentNode.replaceChild(img, node);
   }
 
   function spec(label, value) {
@@ -728,6 +755,7 @@
             photos: c.photos && c.photos.length ? c.photos : ["assets/photos/placeholder-exterior.svg"],
             docs: c.docs || [],
             videos: c.videos || [],
+            primaryVideo: c.primary_video || "",
             inspection: c.inspection || { summary: "", date: "", items: [] },
             rating: c.rating || { overall: 0, verdict: "", breakdown: [] }
           };

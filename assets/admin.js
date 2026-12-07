@@ -195,6 +195,7 @@
 
         '<div class="editor-section"><h3>فيديوهات العربية (اختياري)</h3>' +
           '<p class="hint">ارفع فيديو أو اتنين للعربية، بيظهروا في صفحة العربية جنب الصور. الأحسن من 10 لـ 20 ثانية، بدون صوت، وحجمه 5 ميجا أو أقل (أقصى حجم 10 ميجا).</p>' +
+          '<div id="primary-pick" class="primary-pick"></div>' +
           '<div class="thumbs" id="car-video-thumbs"></div>' +
           '<label class="file-btn">+ أضف فيديو<input type="file" id="car-video-input" accept="video/mp4,video/webm,video/quicktime" /></label>' +
         "</div>" +
@@ -270,6 +271,7 @@
     state.draftPhotos = (c.photos || []).slice();
     state.draftDocs = (c.docs || []).slice();
     state.draftVideos = (c.videos || []).slice();
+    state.draftPrimary = c.primary_video || "";
     renderCarVideos();
     addCarVideo();
     $("#car-editor").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -287,6 +289,7 @@
     var poster = (state.draftPhotos && state.draftPhotos[0]) || "";
     if (!state.draftVideos.length) {
       box.innerHTML = '<p class="hint">لسه مفيش فيديو للعربية دي.</p>';
+      renderPrimaryPick();
       return;
     }
     box.innerHTML = state.draftVideos.map(function (u, i) {
@@ -295,8 +298,33 @@
     }).join("");
     box.querySelectorAll("[data-rm-video]").forEach(function (b) {
       b.addEventListener("click", function () {
-        state.draftVideos.splice(Number(b.getAttribute("data-rm-video")), 1);
+        var i = Number(b.getAttribute("data-rm-video"));
+        var removed = state.draftVideos[i];
+        state.draftVideos.splice(i, 1);
+        if (state.draftPrimary === removed) state.draftPrimary = "";
         renderCarVideos();
+      });
+    });
+    renderPrimaryPick();
+  }
+
+  // اختيار اللي يظهر كبير في أول صفحة العربية: الصورة الأولى ولا واحد من الفيديوهات
+  function renderPrimaryPick() {
+    var box = $("#primary-pick");
+    if (!box) return;
+    if (!state.draftVideos.length) { box.innerHTML = ""; return; }
+    if (state.draftPrimary && state.draftVideos.indexOf(state.draftPrimary) === -1) state.draftPrimary = "";
+    var opts = [{ v: "", label: "الصورة الأولى (زي دلوقتي)" }];
+    state.draftVideos.forEach(function (u, i) { opts.push({ v: u, label: "الفيديو " + (i + 1) }); });
+    box.innerHTML = '<p class="primary-pick__title">إيه اللي يظهر كبير في أول صفحة العربية؟</p>' +
+      opts.map(function (o) {
+        return '<label class="primary-pick__opt"><input type="radio" name="primary-media" value="' + esc(o.v) + '"' +
+          (state.draftPrimary === o.v ? " checked" : "") + ' /><span>' + esc(o.label) + "</span></label>";
+      }).join("");
+    box.querySelectorAll('input[name="primary-media"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        state.draftPrimary = r.value;
+        toast(r.value ? "الفيديو ده بقى هو اللي يظهر كبير في أول صفحة العربية" : "الصورة الأولى هي اللي هتظهر كبيرة");
       });
     });
   }
@@ -421,6 +449,7 @@
       photos: state.draftPhotos || [],
       docs: state.draftDocs || [],
       videos: state.draftVideos || [],
+      primary_video: state.draftPrimary || null,
       inspection: {
         summary: $("#f-insp-summary").value.trim(),
         date: $("#f-insp-date").value.trim(),
