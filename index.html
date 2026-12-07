@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أبو زين للعربيات | معرض عربيات مستعملة موثّقة</title>
+  <meta name="description" content="معرض أبو زين للعربيات: عربيات مستعملة مع تقرير فحص وتوثيق كامل، وتقييم شخصي لكل عربية، وأسعار واضحة." />
+  <meta name="theme-color" content="#10243c" />
+  <link rel="icon" href="assets/logo.svg" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <p class="demo-note">نسخة أولى للمعاينة — الصور والأسعار وبيانات العربيات كلها أمثلة مؤقتة</p>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__logo" src="assets/logo.svg" alt="شعار أبو زين للعربيات" width="46" height="46" />
+        <span class="brand__text">
+          <strong data-shop-name>أبو زين للعربيات</strong>
+          <small data-shop-tagline>عربيات مستعملة موثّقة</small>
+        </span>
+      </a>
+      <a class="btn btn--gold btn--sm" data-shop-call href="tel:">اتصل بينا</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>عربيات <span class="hero__accent">مفحوصة وموثّقة</span><br />وتقييم صريح لكل عربية</h1>
+        <p class="hero__lead" data-shop-intro></p>
+        <div class="chips">
+          <span class="chip">تقرير فحص كامل</span>
+          <span class="chip">توثيق وأوراق مراجعة</span>
+          <span class="chip">تقييم شخصي من صاحب المعرض</span>
+          <span class="chip">معاينة في المعرض</span>
+        </div>
+        <div class="hero__actions">
+          <a class="btn btn--wa" data-shop-wa>كلّمنا على واتساب</a>
+          <a class="btn btn--ghost" href="#cars">شوف العربيات</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cars">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>العربيات المتاحة</h2>
+          <p class="section__sub" id="cars-count"></p>
+        </div>
+        <div class="cars-grid" id="cars-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--contact" id="contact">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>تعالى شوف العربية بنفسك</h2>
+          <p class="section__sub">المعرض مفتوح، والعربيات كلها معروضة. كلّمنا الأول تحجز معاينة.</p>
+        </div>
+        <div class="contact-card" id="contact-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-shop-name>أبو زين للعربيات</p>
+      <p class="site-footer__small">الأسعار والصور والبيانات في النسخة دي أمثلة توضيحية.</p>
+    </div>
+  </footer>
+
+  <script src="data/cars.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

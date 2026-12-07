@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b4470"/><stop offset="1" stop-color="#0d1c2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <circle cx="1030" cy="140" r="120" fill="#c9a227" opacity=".12"/>
+  <path d="M140 470c0-26 20-38 52-44l70-8c26-44 62-66 128-70h180c66 4 102 26 128 70l76 8c32 6 52 18 52 44v46H140z" fill="#e9eef4" opacity=".9"/>
+  <circle cx="330" cy="516" r="56" fill="#0d1c2e" stroke="#c9a227" stroke-width="10"/>
+  <circle cx="880" cy="516" r="56" fill="#0d1c2e" stroke="#c9a227" stroke-width="10"/>
+  <rect x="140" y="576" width="990" height="10" rx="5" fill="#c9a227" opacity=".5"/>
+  <text x="600" y="660" text-anchor="middle" font-family="Tahoma, Segoe UI, sans-serif" font-size="42" font-weight="bold" fill="#ffffff">صورة توضيحية</text>
+  <text x="600" y="706" text-anchor="middle" font-family="Tahoma, Segoe UI, sans-serif" font-size="26" fill="#b9c8d8">تتغيّر بصورة العربية الحقيقية</text>
+</svg>
