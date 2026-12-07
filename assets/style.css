@@ -126,7 +126,7 @@ p{margin:0}
   }
   .hero__media::after{
     background:
-      linear-gradient(270deg,rgba(16,36,60,.93) 0%,rgba(16,36,60,.82) 34%,rgba(16,36,60,.5) 62%,rgba(16,36,60,.22) 100%),
+      linear-gradient(270deg,rgba(16,36,60,.93) 0%,rgba(16,36,60,.88) 30%,rgba(16,36,60,.7) 45%,rgba(16,36,60,.42) 65%,rgba(16,36,60,.22) 100%),
       linear-gradient(180deg,rgba(16,36,60,.45),rgba(16,36,60,.05) 45%,rgba(16,36,60,.5));
   }
 }
