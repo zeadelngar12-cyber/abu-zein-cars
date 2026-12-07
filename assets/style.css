@@ -107,8 +107,27 @@ p{margin:0}
     linear-gradient(180deg,rgba(16,36,60,.55) 0%,rgba(16,36,60,.72) 55%,rgba(16,36,60,.9) 100%),
     radial-gradient(120% 90% at 100% 45%,rgba(16,36,60,.55),rgba(16,36,60,0) 72%);
 }
-.hero__video{width:100%;height:100%;object-fit:cover;display:block;background:#0d1c2e}
+.hero__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;background:#0d1c2e}
+.hero__video--blur{display:none}
 .hero--video .hero__scene{display:none}
+
+/* الشاشات الكبيرة: الفيديو طولي (9:16)، فبنحطه كامل على جنب وبنملأ الفراغ بنسخة مموّهة منه */
+@media (min-width:760px){
+  body.has-hero-video .hero{min-height:480px;display:flex;align-items:center}
+  .hero__video--blur{
+    display:block;object-fit:cover;object-position:50% 50%;
+    filter:blur(34px) brightness(.5) saturate(1.15);transform:scale(1.3);
+  }
+  .hero__video--front{
+    object-fit:contain;object-position:50% 50%;z-index:1;
+    left:0;right:auto;width:44%;height:100%;
+  }
+  .hero__media::after{
+    background:
+      linear-gradient(270deg,rgba(16,36,60,.94) 0%,rgba(16,36,60,.84) 40%,rgba(16,36,60,.5) 72%,rgba(16,36,60,.34) 100%),
+      linear-gradient(180deg,rgba(16,36,60,.5),rgba(16,36,60,.08) 45%,rgba(16,36,60,.55));
+  }
+}
 
 /* الهيدر عايم فوق فيديو الهيرو: شفاف والاسم فوق الفيديو، وبيرجع أزرق سادة بعد الهيرو */
 body.has-hero-video .site-header{

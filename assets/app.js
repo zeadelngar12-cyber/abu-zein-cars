@@ -161,7 +161,7 @@
       document.body.classList.remove("has-hero-video");
       var hd = document.querySelector(".site-header");
       if (hd) hd.classList.remove("is-solid");
-      if (v.parentNode) v.parentNode.removeChild(v);
+      box.innerHTML = "";
       setHeroStill(poster);
     }
 
@@ -170,6 +170,18 @@
     v.addEventListener("stalled", function () { if (!v.readyState) fallback(); });
     v.addEventListener("canplay", function () { clearTimeout(timer); });
 
+    // على الشاشات الكبيرة: نسخة مموّهة من نفس الفيديو تملأ العرض، والفيديو الأصلي متوسط في النص
+    if (window.matchMedia && window.matchMedia("(min-width:760px)").matches) {
+      var blur = v.cloneNode(false);
+      blur.className = "hero__video hero__video--blur";
+      blur.removeAttribute("poster");
+      blur.removeAttribute("id");
+      blur.src = src;
+      box.appendChild(blur);
+      var bp = blur.play();
+      if (bp && bp.catch) bp.catch(function () {});
+    }
+    v.className = "hero__video hero__video--front";
     box.appendChild(v);
     hero.classList.add("hero--video");
     setHeroStill(poster);
