@@ -176,7 +176,11 @@
         car.name, car.brand, car.year, car.transmission, car.fuel, car.color, car.status,
         car.rating && car.rating.verdict
       ].join(" ").toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
+      // كل كلمة في البحث لازم تكون موجودة، عشان "كورولا 2019" تلاقي العربية
+      var words = q.split(/\s+/);
+      for (var i = 0; i < words.length; i++) {
+        if (words[i] && hay.indexOf(words[i]) === -1) return false;
+      }
     }
     return true;
   }
