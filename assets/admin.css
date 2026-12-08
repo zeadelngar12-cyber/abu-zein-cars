@@ -82,5 +82,6 @@
 .stat__label{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5}
 .stat--new{background:var(--gold-soft);border-color:#e8d79f}
 .stat--new .stat__num{color:#8a6d10}
+.stat--issue .stat__num{color:#a9761a}
 .stats__note{font-size:12px;color:var(--muted);text-align:center;margin:0 0 12px}
 @media (max-width:400px){.stat__num{font-size:23px}.stat__label{font-size:11.5px}}

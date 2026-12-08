@@ -152,24 +152,35 @@
     return carTime(c) >= Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000;
   }
 
+  // العربية فيها ملاحظات لو بند فحص واحد على الأقل مش "سليم" (ملاحظة أو محتاج تصليح).
+  // العربية اللي ملهاش بنود فحص خالص مبتتحسبش هنا.
+  function hasIssues(c) {
+    var items = (c.inspection && c.inspection.items) || [];
+    return items.some(function (it) {
+      var s = it && it.status;
+      return !!s && s !== "ok";
+    });
+  }
+
   // العربيات اللي تظهر في اللستة حسب الكارت المختار
   function filteredCars() {
     if (state.filter === "new") return state.cars.filter(isFresh);
-    if (state.filter === "old") return state.cars.filter(function (c) { return !isFresh(c); });
+    if (state.filter === "issues") return state.cars.filter(hasIssues);
     return state.cars;
   }
 
   function renderStats() {
     var box = $("#car-stats");
     if (!box) return;
-    var total = state.cars.length, fresh = 0, hidden = 0;
+    var total = state.cars.length, fresh = 0, issues = 0, hidden = 0;
     state.cars.forEach(function (c) {
       if (isFresh(c)) fresh++;
+      if (hasIssues(c)) issues++;
       if (c.is_hidden) hidden++;
     });
     $("#stat-total").textContent = money(total);
     $("#stat-new").textContent = money(fresh);
-    $("#stat-old").textContent = money(total - fresh);
+    $("#stat-issues").textContent = money(issues);
     box.querySelectorAll("[data-filter]").forEach(function (b) {
       var on = b.getAttribute("data-filter") === state.filter;
       b.classList.toggle("is-active", on);

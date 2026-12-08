@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#10243c" />
   <link rel="icon" href="assets/logo.svg" />
-  <link rel="stylesheet" href="assets/style.css?v=20261208b" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261208b" />
+  <link rel="stylesheet" href="assets/style.css?v=20261208c" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261208c" />
 </head>
 <body class="admin-body">
   <header class="site-header">
@@ -52,7 +52,7 @@
     </div>
 
     <section id="tab-cars">
-      <!-- عدادات المخزون: إجمالي / اتدخلت آخر 7 أيام / قديمة لسه في المعرض -->
+      <!-- عدادات المخزون: إجمالي / اتدخلت آخر 7 أيام / فيها ملاحظات في الفحص -->
       <div class="stats" id="car-stats" hidden>
         <button type="button" class="stat" data-filter="all" aria-pressed="false" title="دوس تشوف كل العربيات">
           <span class="stat__num" id="stat-total">—</span>
@@ -62,9 +62,9 @@
           <span class="stat__num" id="stat-new">—</span>
           <span class="stat__label">جديدة (اتضافت آخر 7 أيام)</span>
         </button>
-        <button type="button" class="stat" data-filter="old" aria-pressed="false" title="دوس تشوف العربيات الأقدم من 7 أيام">
-          <span class="stat__num" id="stat-old">—</span>
-          <span class="stat__label">قديمة (أقدم من 7 أيام)</span>
+        <button type="button" class="stat stat--issue" data-filter="issues" aria-pressed="false" title="دوس تشوف العربيات اللي فيها بند فحص مش سليم">
+          <span class="stat__num" id="stat-issues">—</span>
+          <span class="stat__label">فيها ملاحظات (بند مش سليم)</span>
         </button>
       </div>
       <p class="stats__note" id="stats-note" hidden></p>
@@ -86,6 +86,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/config.js"></script>
-  <script src="assets/admin.js?v=20261208b"></script>
+  <script src="assets/admin.js?v=20261208c"></script>
 </body>
 </html>
