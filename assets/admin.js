@@ -15,7 +15,7 @@
   };
   var money = function (n) { return Number(n || 0).toLocaleString("en-US"); };
 
-  var state = { cars: [], shop: null, editing: null };
+  var state = { cars: [], shop: null, editing: null, filter: "all" };
 
   function toast(msg, ms) {
     var t = $("#toast");
@@ -76,6 +76,16 @@
     });
   });
 
+  /* ---------- الكروت: دوس على الكارت يفلتر، ودوس تاني يرجّع الكل ---------- */
+  document.querySelectorAll("#car-stats [data-filter]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      var f = card.getAttribute("data-filter");
+      state.filter = (state.filter === f) ? "all" : f;
+      renderStats();
+      renderCars();
+    });
+  });
+
   /* ---------- تحميل العربيات ---------- */
   async function loadCars() {
     var res = await sb.from("cars").select("*").order("sort_order", { ascending: true });
@@ -91,7 +101,12 @@
       box.innerHTML = '<p class="empty">مفيش عربيات لسه. دوس "أضف عربية" وابدأ.</p>';
       return;
     }
-    box.innerHTML = state.cars.map(function (c) {
+    var list = filteredCars();
+    if (!list.length) {
+      box.innerHTML = '<p class="empty">مفيش عربيات في التصنيف ده. دوس على نفس الكارت تاني عشان ترجع لكل العربيات.</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (c) {
       var img = (c.photos && c.photos[0]) || "assets/photos/placeholder-exterior.svg";
       return (
         '<div class="car-row">' +
@@ -133,18 +148,33 @@
     return isNaN(t) ? 0 : t;
   }
 
+  function isFresh(c) {
+    return carTime(c) >= Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000;
+  }
+
+  // العربيات اللي تظهر في اللستة حسب الكارت المختار
+  function filteredCars() {
+    if (state.filter === "new") return state.cars.filter(isFresh);
+    if (state.filter === "old") return state.cars.filter(function (c) { return !isFresh(c); });
+    return state.cars;
+  }
+
   function renderStats() {
     var box = $("#car-stats");
     if (!box) return;
-    var cutoff = Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000;
     var total = state.cars.length, fresh = 0, hidden = 0;
     state.cars.forEach(function (c) {
-      if (carTime(c) >= cutoff) fresh++;
+      if (isFresh(c)) fresh++;
       if (c.is_hidden) hidden++;
     });
     $("#stat-total").textContent = money(total);
     $("#stat-new").textContent = money(fresh);
     $("#stat-old").textContent = money(total - fresh);
+    box.querySelectorAll("[data-filter]").forEach(function (b) {
+      var on = b.getAttribute("data-filter") === state.filter;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     var note = $("#stats-note");
     if (note) {
       note.textContent = hidden ? "منهم " + money(hidden) + " مخفية عن الموقع." : "";

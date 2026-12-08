@@ -73,7 +73,11 @@
 
 /* عدادات المخزون في اللوحة (جديدة / قديمة) */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 8px;box-shadow:var(--shadow);text-align:center;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 8px;box-shadow:var(--shadow);text-align:center;display:flex;flex-direction:column;gap:2px;justify-content:center;font:inherit;color:inherit;width:100%;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.stat:hover{border-color:#c9a227;transform:translateY(-1px)}
+.stat:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.stat.is-active{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy),var(--shadow);transform:translateY(-1px)}
+.stat.is-active .stat__label{color:var(--navy)}
 .stat__num{font-size:26px;font-weight:800;color:var(--navy);line-height:1.25}
 .stat__label{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5}
 .stat--new{background:var(--gold-soft);border-color:#e8d79f}
