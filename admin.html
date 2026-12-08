@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#10243c" />
   <link rel="icon" href="assets/logo.svg" />
-  <link rel="stylesheet" href="assets/style.css?v=20261207r" />
-  <link rel="stylesheet" href="assets/admin.css?v=20261207r" />
+  <link rel="stylesheet" href="assets/style.css?v=20261208a" />
+  <link rel="stylesheet" href="assets/admin.css?v=20261208a" />
 </head>
 <body class="admin-body">
   <header class="site-header">
@@ -52,6 +52,22 @@
     </div>
 
     <section id="tab-cars">
+      <!-- عدادات المخزون: إجمالي / اتدخلت آخر 7 أيام / قديمة لسه في المعرض -->
+      <div class="stats" id="car-stats" hidden>
+        <div class="stat">
+          <span class="stat__num" id="stat-total">—</span>
+          <span class="stat__label">إجمالي العربيات</span>
+        </div>
+        <div class="stat stat--new">
+          <span class="stat__num" id="stat-new">—</span>
+          <span class="stat__label">جديدة (اتضافت آخر 7 أيام)</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num" id="stat-old">—</span>
+          <span class="stat__label">قديمة (أقدم من 7 أيام)</span>
+        </div>
+      </div>
+      <p class="stats__note" id="stats-note" hidden></p>
       <div class="admin-toolbar">
         <h2 class="admin-h2">العربيات في المعرض</h2>
         <button class="btn btn--gold" id="add-car">+ أضف عربية</button>
@@ -70,6 +86,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/config.js"></script>
-  <script src="assets/admin.js?v=20261207r"></script>
+  <script src="assets/admin.js?v=20261208a"></script>
 </body>
 </html>

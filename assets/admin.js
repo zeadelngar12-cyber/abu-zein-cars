@@ -82,6 +82,7 @@
     if (res.error) { toast("مشكلة في تحميل العربيات: " + res.error.message, 4000); return; }
     state.cars = res.data || [];
     renderCars();
+    renderStats();
   }
 
   function renderCars() {
@@ -122,6 +123,34 @@
     box.querySelectorAll("[data-del]").forEach(function (b) {
       b.addEventListener("click", function () { removeCar(b.getAttribute("data-del")); });
     });
+  }
+
+  /* ---------- عدادات المخزون ---------- */
+  var RECENT_DAYS = 7;
+
+  function carTime(c) {
+    var t = Date.parse(c.created_at || c.updated_at || "");
+    return isNaN(t) ? 0 : t;
+  }
+
+  function renderStats() {
+    var box = $("#car-stats");
+    if (!box) return;
+    var cutoff = Date.now() - RECENT_DAYS * 24 * 60 * 60 * 1000;
+    var total = state.cars.length, fresh = 0, hidden = 0;
+    state.cars.forEach(function (c) {
+      if (carTime(c) >= cutoff) fresh++;
+      if (c.is_hidden) hidden++;
+    });
+    $("#stat-total").textContent = money(total);
+    $("#stat-new").textContent = money(fresh);
+    $("#stat-old").textContent = money(total - fresh);
+    var note = $("#stats-note");
+    if (note) {
+      note.textContent = hidden ? "منهم " + money(hidden) + " مخفية عن الموقع." : "";
+      note.hidden = !hidden;
+    }
+    box.hidden = false;
   }
 
   function findCar(id) {
