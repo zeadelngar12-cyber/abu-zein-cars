@@ -471,8 +471,8 @@ window.AZ_I18N = (function () {
   function updateToggles() {
     document.querySelectorAll("[data-lang-toggle]").forEach(function (b) {
       b.textContent = LANG === AR ? "English" : "عربي";
-      b.setAttribute("aria-label", LANG === AR ? "Switch to English" : "التبديل للإنجليزي");
-      b.setAttribute("title", LANG === AR ? "Switch to English" : "التبديل للإنجليزي");
+      b.setAttribute("aria-label", LANG === AR ? "التبديل للإنجليزي" : "Switch to Arabic");
+      b.setAttribute("title", LANG === AR ? "التبديل للإنجليزي" : "Switch to Arabic");
       b.setAttribute("lang", LANG === AR ? "en" : "ar");
     });
   }

@@ -450,7 +450,11 @@
     }
   }
 
+  var filtersBound = false;
+
   function bindFilters() {
+    if (filtersBound) return;   // المستمعين بيتربطوا مرة واحدة بس
+    filtersBound = true;
     var q = document.getElementById("q");
     if (q) {
       var t;
@@ -909,6 +913,14 @@
 
     renderHome();
     renderDetail();
+
+    // لما الزائر يغيّر اللغة: بنعيد بناء اللينكات اللي فيها كلام (زي رسالة واتساب)
+    document.addEventListener("az:lang", function () {
+      fillShopBasics();
+      renderHome();
+      renderDetail();
+    });
+
     document.dispatchEvent(new Event("az:ready"));
   }
   boot();
