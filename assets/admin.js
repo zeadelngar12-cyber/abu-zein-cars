@@ -14,6 +14,8 @@
     });
   };
   var money = function (n) { return Number(n || 0).toLocaleString("en-US"); };
+  // نصوص بتتبعت للويندو (زي رسالة التأكيد) مش بتتترجم من الصفحة، فبنترجمها هنا
+  var L = function (s) { return (window.AZ_I18N && window.AZ_I18N.s) ? window.AZ_I18N.s(s) : s; };
 
   var state = { cars: [], shop: null, editing: null, filter: "all" };
 
@@ -209,7 +211,7 @@
   }
 
   async function removeCar(id) {
-    if (!confirm("متأكد إنك عايز تحذف العربية دي نهائي؟")) return;
+    if (!confirm(L("متأكد إنك عايز تحذف العربية دي نهائي؟"))) return;
     var res = await sb.from("cars").delete().eq("id", id);
     if (res.error) { toast("مش عارف أحذف: " + res.error.message, 4000); return; }
     toast("العربية اتحذفت");

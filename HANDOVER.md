@@ -66,6 +66,17 @@ One fine-grained personal access token, named `abu-zein-deploy`, scope `public_r
 - **Stock counters** (`renderStats` in `admin.js`, `.stats` in `admin.css`): three numbers at the top of the cars tab, total cars / cars added in the last 7 days / cars with at least one inspection item marked ملاحظة or محتاج تصليح (`hasIssues` in `admin.js`; a car with no inspection items at all is left out of that count). The window is `RECENT_DAYS` in `admin.js`; it counts from `cars.created_at` (falling back to `updated_at`). Hidden cars stay in the total, and a muted line under the counters says how many are hidden. Each card is a button: tapping it filters the list below to those cars (`state.filter` in `admin.js`), tapping the same card again goes back to all. The card counts always show the real totals, never the filtered ones.
 - **Documents** (`signDocPath` in `app.js`, `uploadDoc` / `docPreview` in `admin.js`): uploaded to the private `car-docs` bucket; previewed in the panel and shown publicly only through one-hour signed links, and only when the per-car switch is on.
 
+## Languages (Arabic / English)
+
+The site is bilingual through one layer, `assets/i18n.js`, with no changes to the data:
+
+- `D` and `D_ADMIN` hold the Arabic → English dictionary (keys are the exact Arabic strings as they appear in the page), `P` holds patterns for text that carries numbers or data (prices, counts, toast messages, WhatsApp messages).
+- On load it walks the page, translates text nodes and the `placeholder` / `title` / `aria-label` / `alt` attributes, and remembers every original so the toggle can restore it. A `MutationObserver` translates anything rendered later, which is why the admin's dynamic panels and toasts are covered.
+- `AZ_I18N.s(str)` translates a string from JavaScript; it is used for the WhatsApp message text in `app.js` (`waLink`) and the delete confirmation in `admin.js`.
+- Default language: **English on the public pages** (`index.html`, `car.html`), **Arabic on `admin.html`** (the owner's own tool). The choice is saved in `localStorage` under `az_lang` and applies to every page afterwards; `?lang=en` / `?lang=ar` overrides it.
+- The toggle button is `<button data-lang-toggle>` in the header of all three pages; anything marked `data-no-i18n` is skipped.
+- **Car data stays as entered**: names, brands, colours, verdicts, inspection labels and notes are the owner's own Arabic text and are never machine-translated. Only the fixed vocabularies (transmission, fuel, status, condition, colours, inspection status) and the current showroom tagline/hours/intro have display translations in the dictionary, keyed on their exact current wording; if he edits that text it falls back to Arabic until a new entry is added.
+
 ## Still open
 
 - **Real content from the owner**: the three cars are demo data with placeholder photos. Phone and WhatsApp are still `01000000000` / `201000000000` and the address is empty; he fills these in from the admin panel.

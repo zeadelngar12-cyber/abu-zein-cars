@@ -100,6 +100,8 @@
     });
   }
   function waLink(message) {
+    // رسالة الواتساب بتتبعت بلغة الصفحة الحالية
+    if (window.AZ_I18N && window.AZ_I18N.s) message = window.AZ_I18N.s(message);
     return "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(message);
   }
   function stars(value) {

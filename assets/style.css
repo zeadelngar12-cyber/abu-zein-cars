@@ -329,3 +329,18 @@ body.has-sticky-cta{padding-bottom:88px}
 /* فيديوهات العربية في صفحة التفاصيل */
 .videos{display:grid;gap:12px;margin-top:10px}
 .car-video{width:100%;max-height:70vh;border-radius:14px;background:#0d1c2e;display:block}
+
+/* ===== طبقة اللغة: زرار التبديل واتجاه الصفحة ===== */
+.head-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+html.i18n-wait body{visibility:hidden}
+html.lang-en body{font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Noto Kufi Arabic",sans-serif}
+html[dir=ltr] .hero__video--front{
+  left:auto;right:0;
+  -webkit-mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,0) 100%);
+}
+html[dir=ltr] .hero__media::after{
+  background:
+    linear-gradient(90deg,rgba(16,36,60,.93) 0%,rgba(16,36,60,.88) 30%,rgba(16,36,60,.7) 45%,rgba(16,36,60,.42) 65%,rgba(16,36,60,.22) 100%),
+    linear-gradient(180deg,rgba(16,36,60,.45),rgba(16,36,60,.05) 45%,rgba(16,36,60,.5));
+}
