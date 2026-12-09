@@ -74,7 +74,8 @@ The site is bilingual through one layer, `assets/i18n.js`, with no changes to th
 - On load it walks the page, translates text nodes and the `placeholder` / `title` / `aria-label` / `alt` attributes, and remembers every original so the toggle can restore it. A `MutationObserver` translates anything rendered later, which is why the admin's dynamic panels and toasts are covered.
 - `AZ_I18N.s(str)` translates a string from JavaScript; it is used for the WhatsApp message text in `app.js` (`waLink`) and the delete confirmation in `admin.js`.
 - Default language: **English on the public pages** (`index.html`, `car.html`), **Arabic on `admin.html`** (the owner's own tool). The choice is saved in `localStorage` under `az_lang` and applies to every page afterwards; `?lang=en` / `?lang=ar` overrides it.
-- The toggle button is `<button data-lang-toggle>` in the header of all three pages; anything marked `data-no-i18n` is skipped.
+- The toggle button is `<button data-lang-toggle>` in the header of all three pages; anything marked `data-no-i18n` is skipped. Its `aria-label` follows the current language.
+- When the language changes, `app.js` re-renders the shop basics, the car grid and the car detail (listening for the `az:lang` event). That is what keeps links that carry wording, like the WhatsApp message, in the language the visitor is reading. The filter inputs are bound once only, so the re-render cannot double-bind them.
 - **Car data stays as entered**: names, brands, colours, verdicts, inspection labels and notes are the owner's own Arabic text and are never machine-translated. Only the fixed vocabularies (transmission, fuel, status, condition, colours, inspection status) and the current showroom tagline/hours/intro have display translations in the dictionary, keyed on their exact current wording; if he edits that text it falls back to Arabic until a new entry is added.
 
 ## Still open
