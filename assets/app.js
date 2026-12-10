@@ -1,5 +1,5 @@
 /* =========================================================
-   أبو زين للعربيات — سكربت الموقع
+   أوتو أبو زين للعربيات — سكربت الموقع
    كل البيانات في data/cars.js — مش محتاج تعدّل هنا.
    ========================================================= */
 (function () {
@@ -261,7 +261,7 @@
     // اللوجو: لو صاحب المعرض رفع صورة لوجو تظهر هي، وإلا يظهر الاسم بخط اللوجو.
     // أيقونة النسخة الأولى (assets/logo.svg) مش لوجو حقيقي، فبتتحسب كأن مفيش لوجو.
     var customLogo = SHOP.logo && !/logo\.svg$/i.test(SHOP.logo) ? SHOP.logo : "";
-    var fullName = (SHOP.name || "أبو زين للعربيات").trim();
+    var fullName = (SHOP.name || "أوتو أبو زين للعربيات").trim();
     var parts = fullName.split(/\s+/);
     var nameMain = parts.slice(0, 2).join(" ");
     var nameSub = parts.slice(2).join(" ");
@@ -279,7 +279,9 @@
     setHeroStill(SHOP.hero);
     renderHeroVideo();
     if (document.title.indexOf("تفاصيل") === -1) {
-      document.title = SHOP.name + " | " + SHOP.tagline;
+      var brandTitle = window.AZ_I18N && window.AZ_I18N.s ? window.AZ_I18N.s(SHOP.name) : SHOP.name;
+      var taglineTitle = window.AZ_I18N && window.AZ_I18N.s ? window.AZ_I18N.s(SHOP.tagline) : SHOP.tagline;
+      document.title = brandTitle + " | " + taglineTitle;
     }
     renderSocials();
   }
@@ -560,7 +562,8 @@
       return;
     }
 
-    document.title = car.name + " " + car.year + " | " + SHOP.name;
+    var detailBrand = window.AZ_I18N && window.AZ_I18N.s ? window.AZ_I18N.s(SHOP.name) : SHOP.name;
+    document.title = car.name + " " + car.year + " | " + detailBrand;
 
     var checks = car.inspection.items.map(function (it) {
       var st = it.status || "ok";
@@ -833,9 +836,9 @@
       if (Array.isArray(shops) && shops.length) {
         var s = shops[0];
         SHOP = {
-          name: s.name || SHOP.name,
+          name: "أوتو أبو زين للعربيات",
           tagline: s.tagline || SHOP.tagline,
-          intro: s.intro || SHOP.intro,
+          intro: (s.intro || SHOP.intro).replace(/أبو زين للعربيات/g, "أوتو أبو زين للعربيات"),
           phoneDisplay: formatPhone(s.phone) || SHOP.phoneDisplay,
           phone: s.phone || SHOP.phone,
           whatsapp: s.whatsapp || SHOP.whatsapp,
