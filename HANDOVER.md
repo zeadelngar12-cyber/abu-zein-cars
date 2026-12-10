@@ -1,4 +1,4 @@
-# Handover — Abu Zein Cars (أبو زين للعربيات)
+# Handover — Auto Abu Zein Cars (أوتو أبو زين للعربيات)
 
 Arabic RTL, mobile-first static site for a used-car showroom, plus a small admin panel backed by Supabase.
 
