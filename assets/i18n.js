@@ -1,5 +1,5 @@
 /* =========================================================
-   أبو زين للعربيات — طبقة اللغة (عربي / إنجليزي)
+   أوتو أبو زين للعربيات — طبقة اللغة (عربي / إنجليزي)
    ---------------------------------------------------------
    الموقع بيشتغل بالعربي زي ما هو. الطبقة دي بتترجم نصوص الواجهة
    للإنجليزي من غير ما تلمس أي بيانات (أسماء العربيات، الأسعار،
@@ -38,23 +38,27 @@ window.AZ_I18N = (function () {
   /* ---------- القاموس: النص العربي زي ما هو في الصفحة ← الإنجليزي ---------- */
   var D = {
     /* --- الهوية واللوجو --- */
-    "أبو زين": "Abu Zein",
+    "أوتو أبو زين": "Auto Abu Zein",
+    "أوتو أبو": "Auto Abu",
+    "زين للعربيات": "Zein Cars",
+    "زين": "Zein",
     "للعربيات": "Cars",
-    "أبو زين للعربيات": "Abu Zein Cars",
-    "أبو زين للعربيات | معرض عربيات مستعملة موثّقة": "Abu Zein Cars | Used cars, inspected and documented",
-    "أبو زين للعربيات | عربيات مستعملة موثّقة": "Abu Zein Cars | Used cars, inspected and documented",
-    "معرض أبو زين للعربيات: عربيات مستعملة مع تقرير فحص وتوثيق كامل، وتقييم شخصي لكل عربية، وأسعار واضحة.":
-      "Abu Zein Cars: used cars with a full inspection and paperwork report, the owner's own rating for every car, and clear prices.",
-    "أبو زين للعربيات — الصفحة الرئيسية": "Abu Zein Cars — home",
-    "أبو زين للعربيات — لوحة التحكم": "Abu Zein Cars — dashboard",
-    "تفاصيل العربية | أبو زين للعربيات": "Car details | Abu Zein Cars",
-    "لوحة المعرض | أبو زين للعربيات": "Dashboard | Abu Zein Cars",
+    "أبو زين للعربيات": "Auto Abu Zein Cars",
+    "أوتو أبو زين للعربيات": "Auto Abu Zein Cars",
+    "أوتو أبو زين للعربيات | معرض عربيات مستعملة موثّقة": "Auto Abu Zein Cars | Used cars, inspected and documented",
+    "أوتو أبو زين للعربيات | عربيات مستعملة موثّقة": "Auto Abu Zein Cars | Used cars, inspected and documented",
+    "معرض أوتو أبو زين للعربيات: عربيات مستعملة مع تقرير فحص وتوثيق كامل، وتقييم شخصي لكل عربية، وأسعار واضحة.":
+      "Auto Abu Zein Cars: used cars with a full inspection and paperwork report, the owner's own rating for every car, and clear prices.",
+    "أوتو أبو زين للعربيات — الصفحة الرئيسية": "Auto Abu Zein Cars — home",
+    "أوتو أبو زين للعربيات — لوحة التحكم": "Auto Abu Zein Cars — dashboard",
+    "تفاصيل العربية | أوتو أبو زين للعربيات": "Car details | Auto Abu Zein Cars",
+    "لوحة المعرض | أوتو أبو زين للعربيات": "Dashboard | Auto Abu Zein Cars",
 
     /* --- نصوص جاية من بيانات المعرض (عرض بس) --- */
     "عربيات مستعملة موثّقة": "Inspected used cars",
     "كل يوم من 10 الصبح لـ 9 بالليل — الجمعة من 2 العصر": "Every day 10 am to 9 pm — Friday from 2 pm",
-    "في أبو زين للعربيات كل عربية بنعرضها معاها تقرير فحص كامل وتوثيق للأوراق، وتقييم شخصي مني لحالتها وسعرها. بص على العربيات هنا، وكلّمنا على واتساب تحجز معاينة وتشوفها بنفسك في المعرض.":
-      "At Abu Zein Cars every car comes with a full inspection report, its paperwork, and my own rating of its condition and price. Browse the cars here, then message us on WhatsApp to book a viewing and see it for yourself at the showroom.",
+    "في أوتو أبو زين للعربيات كل عربية بنعرضها معاها تقرير فحص كامل وتوثيق للأوراق، وتقييم شخصي مني لحالتها وسعرها. بص على العربيات هنا، وكلّمنا على واتساب تحجز معاينة وتشوفها بنفسك في المعرض.":
+      "At Auto Abu Zein Cars every car comes with a full inspection report, its paperwork, and my own rating of its condition and price. Browse the cars here, then message us on WhatsApp to book a viewing and see it for yourself at the showroom.",
 
     /* --- النسخة التجريبية --- */
     "نسخة تجريبية": "Demo version",
@@ -354,9 +358,9 @@ window.AZ_I18N = (function () {
     [/^الفيديو (.*) ميجا، شغال بس الأحسن تحت 5 ميجا\.$/, "The video is $1 MB. It works, but under 5 MB is better."],
     /* رسائل واتساب الجاهزة */
     [/^السلام عليكم، عايز أستفسر عن العربيات المتاحة عندكم في (.*)$/,
-      "Hello, I'd like to ask about the cars you have available at $1"],
+      function (m, name) { var v = lookupCore(name); return "Hello, I'd like to ask about the cars you have available at " + (v == null ? name : v); }],
     [/^السلام عليكم، أنا شفت (.*) على موقع (.*) وعايز أعرف تفاصيل أكتر عنها\.$/,
-      "Hello, I saw $1 on the $2 site and I'd like to know more about it."]
+      function (m, car, name) { var v = lookupCore(name); return "Hello, I saw " + car + " on the " + (v == null ? name : v) + " site and I'd like to know more about it."; }],
   ];
 
   var SEG = /\s·\s/;   // سطر مواصفات العربية في اللوحة: بيتقسّم ويتترجم كل جزء لوحده
